@@ -10,12 +10,14 @@ use App\Http\Controllers\DailyPlanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\MonthlyPlanController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RecurringRuleController;
 use App\Http\Controllers\RolloverController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskReminderController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\WeeklyPlanController;
 use Illuminate\Support\Facades\Route;
@@ -121,6 +123,17 @@ Route::middleware('auth')->group(function (): void {
 
         Route::post('/{task}/checklists', [ChecklistController::class, 'store'])->name('checklists.store');
         Route::patch('/{task}/checklists/reorder', [ChecklistController::class, 'reorder'])->name('checklists.reorder');
+        Route::post('/{task}/reminders', [TaskReminderController::class, 'store'])->name('reminders.store');
+    });
+
+    Route::delete('/reminders/{reminder}', [TaskReminderController::class, 'destroy'])->name('reminders.destroy');
+
+    Route::prefix('notifications')->name('notifications.')->group(function (): void {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('mark-all-read');
+        Route::post('/{id}/read', [NotificationController::class, 'markRead'])->name('read');
+        Route::delete('/{id}', [NotificationController::class, 'destroy'])->name('destroy');
+        Route::post('/deliveries/{delivery}/resend', [NotificationController::class, 'resendDelivery'])->name('deliveries.resend');
     });
 
     Route::prefix('checklists')->name('checklists.')->group(function (): void {
@@ -160,6 +173,7 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/sessions', [SettingsController::class, 'destroyOtherSessions'])->name('sessions.destroy');
         Route::put('/work', [SettingsController::class, 'updateWork'])->name('work.update');
         Route::put('/notifications', [SettingsController::class, 'updateNotifications'])->name('notifications.update');
+        Route::post('/notifications/test-email', [SettingsController::class, 'sendTestEmail'])->name('notifications.test-email');
         Route::put('/appearance', [SettingsController::class, 'updateAppearance'])->name('appearance.update');
         Route::patch('/sidebar', [SettingsController::class, 'toggleSidebar'])->name('sidebar.toggle');
     });

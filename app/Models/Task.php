@@ -115,6 +115,14 @@ class Task extends Model
     }
 
     /**
+     * @return HasMany<TaskReminder, $this>
+     */
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(TaskReminder::class)->orderBy('remind_at');
+    }
+
+    /**
      * @return BelongsTo<Task, $this>
      */
     public function parent(): BelongsTo

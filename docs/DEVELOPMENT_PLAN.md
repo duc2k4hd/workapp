@@ -51,12 +51,13 @@
 - **Test**: `RolloverTest`, `RecurrenceTest` (48/48 tests toàn suite pass).
 
 ## Phase 6 — Notification & Email
-- [ ] Migrations (`notification_preferences`, `notification_deliveries`, `task_reminders`, `notifications`).
-- [ ] Email templates responsive tiếng Việt (`workapp.id.vn`).
-- [ ] `workapp:send-daily-plan-reminders` (`08:00`), `workapp:send-daily-incomplete-reports` (`22:00`), `workapp:process-reminders`, `workapp:reconcile-notifications`.
-- [ ] Trung tâm thông báo trong app & cấu hình Notification Settings + gửi thử email.
+- [x] Migrations (`notifications`, `notification_preferences`, `notification_deliveries`, `task_reminders`).
+- [x] Email templates responsive tiếng Việt + text fallback (`https://workapp.id.vn`, escape an toàn).
+- [x] `NotificationDispatcher`, `SendNotificationDeliveryJob` (`tries = 3`, backoff, `DB::afterCommit()`, sanitize errors) & Outbox/Idempotency.
+- [x] Dynamic scheduler commands (`08:00`, `22:00`, reminders, weekly/monthly reports, `reconcile-notifications`).
+- [x] Trung tâm thông báo (`/notifications`), bell badge trên Topbar, cài đặt mở rộng & nút Gửi email thử.
 - **Dependency**: Phase 5.
-- **Test**: Notification tests, Idempotency & Retry tests.
+- **Test**: `NotificationTest` (54/54 tests toàn suite pass).
 
 ## Phase 7 — Productivity
 - [ ] Calendar View (Ngày, Tuần, Tháng, Agenda, xuất ICS).

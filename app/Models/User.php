@@ -44,6 +44,22 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasOne<NotificationPreference, $this>
+     */
+    public function notificationPreference(): HasOne
+    {
+        return $this->hasOne(NotificationPreference::class);
+    }
+
+    public function getOrCreateNotificationPreference(): NotificationPreference
+    {
+        return $this->notificationPreference()->firstOrCreate(
+            ['user_id' => $this->id],
+            NotificationPreference::defaultAttributes(),
+        );
+    }
+
+    /**
      * @return HasMany<Project, $this>
      */
     public function projects(): HasMany

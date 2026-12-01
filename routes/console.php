@@ -26,3 +26,34 @@ Schedule::command('workapp:reconcile-daily-plans')
     ->everyTenMinutes()
     ->timezone($appTimezone)
     ->withoutOverlapping();
+
+// Dispatcher động mỗi phút để tôn trọng giờ nhắc thay đổi trong Settings
+Schedule::command('workapp:send-daily-plan-reminders')
+    ->everyMinute()
+    ->timezone($appTimezone)
+    ->withoutOverlapping();
+
+Schedule::command('workapp:send-daily-incomplete-reports')
+    ->everyMinute()
+    ->timezone($appTimezone)
+    ->withoutOverlapping();
+
+Schedule::command('workapp:process-reminders')
+    ->everyMinute()
+    ->timezone($appTimezone)
+    ->withoutOverlapping();
+
+Schedule::command('workapp:reconcile-notifications')
+    ->everyFiveMinutes()
+    ->timezone($appTimezone)
+    ->withoutOverlapping();
+
+Schedule::command('workapp:send-weekly-reports')
+    ->weeklyOn(0, '22:15')
+    ->timezone($appTimezone)
+    ->withoutOverlapping();
+
+Schedule::command('workapp:send-monthly-reports')
+    ->monthlyOn(1, '00:15')
+    ->timezone($appTimezone)
+    ->withoutOverlapping();

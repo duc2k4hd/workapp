@@ -134,6 +134,19 @@
                     Hệ thống
                 </p>
 
+                <a href="{{ route('notifications.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center justify-between rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('notifications.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <span class="flex min-w-0 items-center gap-2.5">
+                        <x-icon name="bell" class="h-4 w-4 shrink-0" />
+                        <span class="sidebar-label truncate">Thông Báo</span>
+                    </span>
+                    @if (($unreadNotificationCount ?? 0) > 0)
+                        <span class="sidebar-label rounded-full bg-[#2563EB] px-1.5 py-0.5 text-[10.5px] font-semibold leading-none text-white">
+                            {{ $unreadNotificationCount }}
+                        </span>
+                    @endif
+                </a>
+
                 <a href="{{ route('settings.index') }}"
                    class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('settings.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
                     <x-icon name="settings" class="h-4 w-4 shrink-0" />
@@ -185,6 +198,17 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                    <a href="{{ route('notifications.index') }}"
+                       aria-label="Trung tâm thông báo"
+                       class="relative inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]">
+                        <x-icon name="bell" class="h-4 w-4" />
+                        @if (($unreadNotificationCount ?? 0) > 0)
+                            <span class="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-semibold text-white">
+                                {{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}
+                            </span>
+                        @endif
+                    </a>
+
                     <x-button size="sm" data-open-overlay="app-quick-create-modal">
                         <x-icon name="plus" class="h-4 w-4" />
                         <span class="hidden sm:inline">Tạo công việc</span>
@@ -326,6 +350,15 @@
             <a href="{{ route('trash.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="trash-2" class="h-5 w-5 text-[#64748B]" />
                 <span>Thùng Rác</span>
+            </a>
+            <a href="{{ route('notifications.index') }}" class="flex min-h-[44px] items-center justify-between rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <span class="flex items-center gap-3">
+                    <x-icon name="bell" class="h-5 w-5 text-[#64748B]" />
+                    <span>Thông Báo</span>
+                </span>
+                @if (($unreadNotificationCount ?? 0) > 0)
+                    <x-badge variant="primary">{{ $unreadNotificationCount }}</x-badge>
+                @endif
             </a>
             <a href="{{ route('settings.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="settings" class="h-5 w-5 text-[#64748B]" />

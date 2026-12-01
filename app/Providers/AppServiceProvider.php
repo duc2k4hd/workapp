@@ -39,7 +39,8 @@ class AppServiceProvider extends ServiceProvider
         View::composer('layouts.app', function (\Illuminate\View\View $view): void {
             $user = Auth::user();
             if ($user === null) {
-                $view->with('shellProjects', collect());
+                $view->with('shellProjects', collect())
+                    ->with('unreadNotificationCount', 0);
 
                 return;
             }
@@ -47,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
             $view->with(
                 'shellProjects',
                 $user->projects()->orderBy('sort_order')->orderBy('name')->limit(30)->get(['id', 'name', 'color'])
+            )->with(
+                'unreadNotificationCount',
+                $user->unreadNotifications()->count()
             );
         });
     }

@@ -24,6 +24,12 @@ class UpdateNotificationSettingsRequest extends FormRequest
             'daily_plan_reminder_time' => ['required', 'date_format:H:i'],
             'daily_incomplete_report_enabled' => ['boolean'],
             'daily_incomplete_report_time' => ['required', 'date_format:H:i'],
+            'deadline_reminder_enabled' => ['boolean'],
+            'deadline_reminder_minutes_before' => ['nullable', 'integer', 'min:5', 'max:1440'],
+            'overdue_reminder_enabled' => ['boolean'],
+            'repeated_rollover_alert_enabled' => ['boolean'],
+            'weekly_report_enabled' => ['boolean'],
+            'monthly_report_enabled' => ['boolean'],
         ];
     }
 

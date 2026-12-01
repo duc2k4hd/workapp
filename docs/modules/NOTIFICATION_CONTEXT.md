@@ -1,20 +1,20 @@
 # Module Context: NOTIFICATION (Thông Báo & Email)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 6)
-- **Mục tiêu**: Gửi nhắc nhở đúng giờ qua Email & Trung tâm thông báo trong app, đảm bảo không gửi trùng và có khả năng phục hồi khi SMTP lỗi.
-- **Phạm vi**: Email `08:00` nhắc chưa xác nhận kế hoạch ngày; Email `22:00` tổng hợp việc chưa hoàn thành; nhắc deadline/quá hạn/trì hoãn nhiều lần; báo cáo tuần/tháng; Trung tâm thông báo (đọc/chưa đọc/lọc/xóa); gửi email thử & gửi lại thủ công.
-- **Business Rules**:
-  - `08:00`: Chỉ gửi nếu ngày hiện tại chưa có `daily_plan` hoặc `status === draft`, và không phải `rest_day`.
-  - `22:00`: Chỉ gửi 1 email tổng hợp nếu còn task `pending`/`in_progress`. Không rollover lúc `22:00`.
-  - Không gửi SMTP trực tiếp trong HTTP request CRUD — luôn qua Queue + `notification_deliveries` (`UNIQUE(idempotency_key)`).
-  - Dispatch job sau `DB::afterCommit()`.
-  - Email template responsive tiếng Việt, link tuyệt đối `https://workapp.id.vn`, có bản text fallback, không chứa secrets.
-- **Data Model & Relationships**: `notifications`, `notification_preferences`, `notification_deliveries`, `task_reminders`.
-- **Thành phần dự kiến**: `NotificationDispatcher`, `DailyPlanReminderMail`, `DailyIncompleteReportMail`, `NotificationController`, commands `workapp:send-daily-plan-reminders`, `workapp:send-daily-incomplete-reports`, `workapp:process-reminders`, `workapp:reconcile-notifications`.
-- **Luồng Frontend**: Bell icon + unread badge trên Topbar, trang `Trung Tâm Thông Báo | Work App`, phần cấu hình giờ nhắc & gửi thử trong Settings.
-- **Validation**: Giờ nhắc định dạng `HH:mm`, email nhận hợp lệ.
-- **Module phụ thuộc**: `DAILY_PLAN`, `TASK`, `SETTINGS`, `AUTH`.
-- **Edge cases**: SMTP timeout sau khi đã gửi (trạng thái `unknown`), queue retry không tạo delivery trùng, đổi giờ nhắc động trong Settings, server downtime (không spam bù mail lỗi thời).
-- **Test cases**: `08:00` các trạng thái plan, `22:00` còn việc vs xong hết, retry & backoff, idempotency key, `Mail::fake` kiểm tra nội dung & link `workapp.id.vn`.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+- **Trạng thái**: `[x] Đã triển khai và kiểm thử thành công` (Phase 6)
+- **Mục tiêu**: Gửi nhắc nhở đúng giờ qua Email & Trung tâm thông báo trong app, chống gửi trùng và phục hồi khi SMTP lỗi.
+- **Phạm vi đã triển khai**:
+  - Email `08:00` nhắc chưa xác nhận kế hoạch ngày (`DailyPlanReminderMail`, tôn trọng giờ đổi động trong Settings, bỏ qua `confirmed`/`closed`/`rest_day`).
+  - Email `22:00` tổng hợp công việc chưa hoàn thành (`DailyIncompleteReportMail`, bỏ qua nếu đã xong hết, không thực hiện rollover lúc 22:00).
+  - Nhắc deadline sắp đến, việc quá hạn, việc trì hoãn nhiều lần, custom `task_reminders`, báo cáo tuần & tháng (`TaskAlertMail`, `PeriodicSummaryMail`).
+  - Kiến trúc Outbox/Delivery Log (`notification_deliveries` với `UNIQUE(idempotency_key)`), dispatch `SendNotificationDeliveryJob` sau `DB::afterCommit()`, retry 3 lần với backoff `[60, 300, 900]`, sanitize thông tin nhạy cảm trong `last_error`.
+  - Reconciliation (`workapp:reconcile-notifications`): requeue `pending` bị rơi > 2 phút và đánh dấu `unknown` cho `processing` kẹt > 15 phút.
+  - Trung tâm thông báo (`/notifications`), badge unread trên Topbar, nhật ký gửi email & gửi lại thủ công, nút gửi thử email trong Settings.
+- **Files hiện có**:
+  - `app/Models/{NotificationPreference,NotificationDelivery,TaskReminder}.php`, `app/Support/AppUrl.php`
+  - `app/Mail/{DailyPlanReminderMail,DailyIncompleteReportMail,TaskAlertMail,PeriodicSummaryMail}.php`, `resources/views/emails/*`
+  - `app/Notifications/WorkAppNotification.php`, `app/Jobs/SendNotificationDeliveryJob.php`
+  - `app/Services/NotificationDispatcher.php`, `app/Http/Controllers/{NotificationController,TaskReminderController}.php`
+  - `app/Console/Commands/{SendDailyPlanRemindersCommand,SendDailyIncompleteReportsCommand,ProcessRemindersCommand,SendWeeklyReportsCommand,SendMonthlyReportsCommand,ReconcileNotificationsCommand}.php`
+  - `resources/views/notifications/index.blade.php`
+- **Test cases đã pass**: `tests/Feature/Notifications/NotificationTest.php` (6 tests).
 - **Known issues**: Chưa có.

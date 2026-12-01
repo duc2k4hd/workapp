@@ -11,6 +11,7 @@ use App\Http\Requests\Settings\UpdateNotificationSettingsRequest;
 use App\Http\Requests\Settings\UpdatePasswordRequest;
 use App\Http\Requests\Settings\UpdateProfileRequest;
 use App\Http\Requests\Settings\UpdateWorkSettingsRequest;
+use App\Services\NotificationDispatcher;
 use App\Support\DateTimeHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -37,6 +38,7 @@ class SettingsController extends Controller
         return view('settings.index', [
             'user' => $user,
             'setting' => $setting,
+            'notificationPref' => $user->getOrCreateNotificationPreference(),
             'activeTab' => $activeTab,
             'sessions' => $this->activeSessions($request),
             'taskStatuses' => [TaskStatus::Pending, TaskStatus::InProgress],
@@ -133,7 +135,9 @@ class SettingsController extends Controller
 
     public function updateNotifications(UpdateNotificationSettingsRequest $request): RedirectResponse
     {
-        $setting = $request->user()->getOrCreateSetting();
+        $user = $request->user();
+        $setting = $user->getOrCreateSetting();
+        $pref = $user->getOrCreateNotificationPreference();
         $validated = $request->validated();
 
         $setting->update([
@@ -144,8 +148,25 @@ class SettingsController extends Controller
             'daily_incomplete_report_time' => $validated['daily_incomplete_report_time'],
         ]);
 
+        $pref->update([
+            'deadline_reminder_enabled' => $request->boolean('deadline_reminder_enabled'),
+            'deadline_reminder_minutes_before' => (int) ($validated['deadline_reminder_minutes_before'] ?? 60),
+            'overdue_reminder_enabled' => $request->boolean('overdue_reminder_enabled'),
+            'repeated_rollover_alert_enabled' => $request->boolean('repeated_rollover_alert_enabled'),
+            'weekly_report_enabled' => $request->boolean('weekly_report_enabled'),
+            'monthly_report_enabled' => $request->boolean('monthly_report_enabled'),
+        ]);
+
         return redirect()->route('settings.index', ['tab' => 'notifications'])
             ->with('status', 'Đã lưu cài đặt thông báo.');
+    }
+
+    public function sendTestEmail(Request $request, NotificationDispatcher $dispatcher): RedirectResponse
+    {
+        $dispatcher->sendTestEmail($request->user());
+
+        return redirect()->route('settings.index', ['tab' => 'notifications'])
+            ->with('status', 'Đã đưa email thử nghiệm vào hàng đợi gửi.');
     }
 
     public function updateAppearance(UpdateAppearanceSettingsRequest $request): RedirectResponse

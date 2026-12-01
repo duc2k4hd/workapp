@@ -262,10 +262,55 @@
                                  required />
                     </div>
 
+                    <div class="divide-y divide-[#E2E8F0] rounded-[6px] border border-[#E2E8F0] px-3.5">
+                        <x-switch label="Nhắc deadline sắp đến"
+                                  description="Gửi thông báo trước khi công việc đến hạn chót."
+                                  name="deadline_reminder_enabled"
+                                  :checked="old('deadline_reminder_enabled', $notificationPref->deadline_reminder_enabled)" />
+
+                        <x-switch label="Nhắc công việc quá hạn"
+                                  description="Tổng hợp các công việc đã vượt quá deadline."
+                                  name="overdue_reminder_enabled"
+                                  :checked="old('overdue_reminder_enabled', $notificationPref->overdue_reminder_enabled)" />
+
+                        <x-switch label="Cảnh báo công việc bị trì hoãn nhiều lần"
+                                  description="Nhắc nhở khi một công việc chuyển ngày từ 3 lần trở lên."
+                                  name="repeated_rollover_alert_enabled"
+                                  :checked="old('repeated_rollover_alert_enabled', $notificationPref->repeated_rollover_alert_enabled)" />
+
+                        <x-switch label="Gửi báo cáo tổng kết tuần (Chủ nhật)"
+                                  name="weekly_report_enabled"
+                                  :checked="old('weekly_report_enabled', $notificationPref->weekly_report_enabled)" />
+
+                        <x-switch label="Gửi báo cáo tổng kết tháng (Ngày 01)"
+                                  name="monthly_report_enabled"
+                                  :checked="old('monthly_report_enabled', $notificationPref->monthly_report_enabled)" />
+                    </div>
+
+                    <div class="max-w-xs">
+                        <x-input label="Nhắc trước deadline (phút)"
+                                 name="deadline_reminder_minutes_before"
+                                 type="number"
+                                 min="5"
+                                 max="1440"
+                                 :value="old('deadline_reminder_minutes_before', $notificationPref->deadline_reminder_minutes_before)" />
+                    </div>
+
                     <div class="flex justify-end pt-2">
                         <x-button type="submit">Lưu cài đặt thông báo</x-button>
                     </div>
                 </form>
+
+                <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-4">
+                    <div>
+                        <p class="text-[13.5px] font-medium text-[#0F172A]">Kiểm tra gửi Email</p>
+                        <p class="text-[12.5px] text-[#64748B]">Đưa một email thử nghiệm vào hàng đợi gửi tới {{ $user->effectiveNotificationEmail() }}.</p>
+                    </div>
+                    <form method="POST" action="{{ route('settings.notifications.test-email') }}">
+                        @csrf
+                        <x-button type="submit" variant="secondary" size="sm">Gửi email thử</x-button>
+                    </form>
+                </div>
             </section>
         @elseif ($activeTab === 'appearance')
             <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-4 md:p-5">
