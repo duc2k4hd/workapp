@@ -18,6 +18,7 @@ use App\Http\Controllers\MonthlyPlanController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PublicStorageController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\RecurringRuleController;
 use App\Http\Controllers\ReportController;
@@ -36,6 +37,7 @@ use App\Http\Middleware\EnsureUserIsActiveMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthCheckController::class)->name('health');
+Route::get('/storage/{path}', PublicStorageController::class)->where('path', '.*')->name('storage.public');
 Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
 Route::get('/sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.sw');
 Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
