@@ -40,6 +40,8 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Bạn đã đăng xuất an toàn.');
+        return redirect()->route('login')
+            ->with('status', 'Bạn đã đăng xuất an toàn.')
+            ->with('clear_pwa_cache', true);
     }
 }

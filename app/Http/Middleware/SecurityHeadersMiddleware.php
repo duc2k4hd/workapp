@@ -25,6 +25,12 @@ class SecurityHeadersMiddleware
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
 
+        if ($request->user() !== null && ! $response->headers->has('Content-Disposition')) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+            $response->headers->set('Pragma', 'no-cache');
+            $response->headers->set('Expires', '0');
+        }
+
         if (! app()->environment('local')) {
             $response->headers->set(
                 'Content-Security-Policy',

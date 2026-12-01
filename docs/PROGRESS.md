@@ -12,12 +12,11 @@
 - **Phase 6 — Notification & Email**: [x] Đã triển khai và kiểm thử thành công (54 tests / 453 assertions pass; Vite build tại `public/assets/build`).
 - **Phase 7 — Productivity**: [x] Đã triển khai và kiểm thử thành công (62 tests / 558 assertions pass; Vite build tại `public/assets/build`).
 - **Phase 8 — Reporting**: [x] Đã triển khai và kiểm thử thành công (65 tests / 598 assertions pass; Vite build tại `public/assets/build`).
-- **Phase 9 — PWA và Mobile**: [ ] Chưa triển khai.
+- **Phase 9 — PWA và Mobile**: [x] Đã triển khai và kiểm thử thành công (68 tests / 633 assertions pass; 5 PWA PNG icons tại `storage/app/public/pwa/` + Vite build tại `public/assets/build`).
 - **Phase 10 — Hardening**: [ ] Chưa triển khai.
 - **Phase 11 — Production**: [ ] Chưa triển khai.
 
 ## Chi tiết bước tiếp theo
-1. Bắt đầu **Phase 9 — PWA và Mobile**:
-   - **Web App Manifest & Icons**: Tạo manifest.webmanifest + icon PWA tại `storage/app/public/pwa/`, cấu hình meta iOS & theme color `#2563EB`.
-   - **Service Worker**: Chỉ cache static assets (`public/assets/*`) và offline shell an toàn; tuyệt đối không cache API/HTML chứa dữ liệu cá nhân; clear cache khi logout.
-   - **Mobile Polish**: Kiểm tra kỹ responsive trên viewport `320px–414px`, safe area iPhone & hướng dẫn Add to Home Screen cho iOS/Android.
+1. Bắt đầu **Phase 10 — Hardening**:
+   - **Backup & Restore**: Triển khai `BackupService`, `BackupController`, `workapp:backup` (sao lưu SQL + file ngoài thư mục `public` tại `storage/app/private/backups/`), xem danh sách/tải có auth, khôi phục có xác nhận rõ ràng, dọn thùng rác tự động theo `trash_retention_days`.
+   - **Security & Performance Audit**: Kiểm tra index DB, mô phỏng benchmark >= 10.000 tasks & 100 projects, kiểm tra transaction/locking, XSS/CSRF/MIME upload & chạy full regression test suite.

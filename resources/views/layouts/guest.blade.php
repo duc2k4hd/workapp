@@ -5,10 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2563EB">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ config('workapp.brand_name') }}">
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="/storage/pwa/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/storage/pwa/apple-touch-icon-180x180.png">
     <title>{{ \App\Support\PageTitle::make($pageTitle ?? null) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'assets/build')
 </head>
 <body class="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
+    @if (session('clear_pwa_cache'))
+        <div data-clear-pwa-cache="1" class="hidden"></div>
+    @endif
     <div class="flex min-h-screen flex-col items-center justify-center px-4 py-8">
         <div class="mb-6 flex items-center gap-2.5">
             <div class="flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#2563EB] text-white">

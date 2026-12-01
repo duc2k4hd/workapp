@@ -75,10 +75,11 @@
 - **Test**: `ReportAndExportTest`, `DashboardWidgetsTest` (65/65 tests toàn suite pass).
 
 ## Phase 9 — PWA và Mobile
-- [ ] Web App Manifest, PWA icons (`storage/app/public/pwa/`), Service Worker (static assets & offline shell, clear cache on logout).
-- [ ] Hướng dẫn Add to Home Screen iOS, kiểm thử Mobile UI toàn diện (`320px`–`414px`).
+- [x] Web App Manifest (`/manifest.webmanifest`), bộ 5 PWA PNG icons sinh qua `workapp:generate-pwa-icons` tại `storage/app/public/pwa/`.
+- [x] Service Worker (`/sw.js`, `Service-Worker-Allowed: /`) chỉ cache static assets (`public/assets/build/*`, `/storage/pwa/*`) & `/offline`, không cache dữ liệu cá nhân, xóa cache khi logout + `Cache-Control: no-store`.
+- [x] Meta iOS/Android, prompt cập nhật SW mới, hướng dẫn Add to Home Screen iOS, Mobile UI (`pb-safe`, input `>= 16px`, bottom nav 5 mục).
 - **Dependency**: Phase 1–8.
-- **Test**: Browser responsive & mobile interaction tests.
+- **Test**: `PwaAndMobileTest`, `AuthenticationTest` (68/68 tests toàn suite pass).
 
 ## Phase 10 — Hardening
 - [ ] Security audit, Performance & DB index audit với dữ liệu giả lập >= 10.000 tasks, 100 projects.

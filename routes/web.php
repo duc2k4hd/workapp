@@ -15,6 +15,7 @@ use App\Http\Controllers\MonthlyPlanController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\PwaController;
 use App\Http\Controllers\RecurringRuleController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RolloverController;
@@ -28,6 +29,10 @@ use App\Http\Controllers\TimeEntryController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\WeeklyPlanController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
+Route::get('/sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.sw');
+Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');

@@ -12,6 +12,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2563EB">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ config('workapp.brand_name') }}">
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="/storage/pwa/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/storage/pwa/apple-touch-icon-180x180.png">
     <title>{{ \App\Support\PageTitle::make($pageTitle ?? null) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'assets/build')
 </head>
@@ -322,6 +329,25 @@
 
             {{-- Main Content --}}
             <main class="flex-1 bg-white px-3 py-4 pb-20 md:px-6 md:py-5 md:pb-6">
+                <div id="pwa-update-banner" class="mb-3 hidden items-center justify-between gap-2 rounded-[6px] border border-blue-200 bg-blue-50 px-3 py-2 text-[12.5px] text-[#0F172A]">
+                    <span>Đã có phiên bản ứng dụng mới.</span>
+                    <button type="button" id="pwa-reload-btn" class="rounded-[5px] bg-[#2563EB] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#1D4ED8] cursor-pointer">
+                        Cập nhật ngay
+                    </button>
+                </div>
+
+                <div id="pwa-install-banner" class="mb-3 hidden items-center justify-between gap-2 rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#0F172A]">
+                    <span id="pwa-install-message">Cài Work App lên màn hình chính để truy cập nhanh hơn.</span>
+                    <div class="flex shrink-0 items-center gap-1.5">
+                        <button type="button" id="pwa-install-btn" class="hidden rounded-[5px] bg-[#2563EB] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#1D4ED8] cursor-pointer">
+                            Cài đặt
+                        </button>
+                        <button type="button" id="pwa-install-dismiss" aria-label="Đóng gợi ý cài đặt" class="rounded px-1.5 py-1 text-[#64748B] hover:text-[#0F172A] cursor-pointer">
+                            ×
+                        </button>
+                    </div>
+                </div>
+
                 {{ $slot }}
             </main>
         </div>

@@ -14,6 +14,7 @@ const WorkApp = {
         this.bindCommandPalette();
         this.bindLiveTimers();
         this.bindCalendarInteractions();
+        this.bindPwaLifecycle();
         this.autoDismissFlashToasts();
     },
 
@@ -1354,6 +1355,108 @@ const WorkApp = {
                     this.toast(res.data.message || 'Không thể chuyển ngày.', 'error');
                 }
             });
+        });
+    },
+
+    bindPwaLifecycle() {
+        const clearStaticCaches = async () => {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+                navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_WORKAPP_CACHE' });
+            }
+            if ('caches' in window) {
+                const keys = await window.caches.keys();
+                await Promise.all(keys.map((k) => window.caches.delete(k)));
+            }
+        };
+
+        if (document.querySelector('[data-clear-pwa-cache="1"]')) {
+            clearStaticCaches();
+        }
+
+        document.addEventListener('submit', (event) => {
+            const form = event.target.closest('form[action*="/logout"]');
+            if (form) {
+                clearStaticCaches();
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                    reg.addEventListener('updatefound', () => {
+                        const nextWorker = reg.installing;
+                        if (!nextWorker) {
+                            return;
+                        }
+                        nextWorker.addEventListener('statechange', () => {
+                            if (nextWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                const banner = document.getElementById('pwa-update-banner');
+                                const reloadBtn = document.getElementById('pwa-reload-btn');
+                                if (banner && reloadBtn) {
+                                    banner.classList.remove('hidden');
+                                    banner.classList.add('flex');
+                                    reloadBtn.addEventListener('click', () => {
+                                        nextWorker.postMessage({ type: 'SKIP_WAITING' });
+                                        window.location.reload();
+                                    });
+                                }
+                            }
+                        });
+                    });
+                } catch {
+                    // Bỏ qua nếu môi trường không hỗ trợ SW (ví dụ chế độ ẩn danh hoặc non-HTTPS ngoài localhost)
+                }
+            });
+        }
+
+        // Banner hướng dẫn cài đặt PWA (Android/Desktop prompt & iOS Safari Add to Home Screen)
+        const installBanner = document.getElementById('pwa-install-banner');
+        const installBtn = document.getElementById('pwa-install-btn');
+        const installMessage = document.getElementById('pwa-install-message');
+        const dismissBtn = document.getElementById('pwa-install-dismiss');
+
+        if (!installBanner || window.localStorage.getItem('workapp_pwa_dismissed') === '1') {
+            return;
+        }
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+            return;
+        }
+
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredPrompt = event;
+            installBanner.classList.remove('hidden');
+            installBanner.classList.add('flex');
+            installBtn?.classList.remove('hidden');
+        });
+
+        installBtn?.addEventListener('click', async () => {
+            if (!deferredPrompt) {
+                return;
+            }
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installBanner.classList.add('hidden');
+        });
+
+        const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+        const isSafari = /safari/i.test(window.navigator.userAgent) && !/crios|fxios|edgios/i.test(window.navigator.userAgent);
+        if (isIos && isSafari && installMessage) {
+            installMessage.textContent = 'Trên iOS Safari: nhấn nút Chia sẻ (Share) rồi chọn "Thêm vào MH chính" để cài Work App.';
+            installBanner.classList.remove('hidden');
+            installBanner.classList.add('flex');
+        }
+
+        dismissBtn?.addEventListener('click', () => {
+            window.localStorage.setItem('workapp_pwa_dismissed', '1');
+            installBanner.classList.add('hidden');
+            installBanner.classList.remove('flex');
         });
     },
 

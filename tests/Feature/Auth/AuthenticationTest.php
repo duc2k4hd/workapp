@@ -129,6 +129,9 @@ class AuthenticationTest extends TestCase
             'password.email',
             'password.reset',
             'password.update',
+            'pwa.manifest',
+            'pwa.sw',
+            'pwa.offline',
         ];
 
         foreach (Route::getRoutes() as $route) {
