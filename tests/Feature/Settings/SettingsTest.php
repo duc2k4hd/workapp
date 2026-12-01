@@ -199,4 +199,54 @@ class SettingsTest extends TestCase
             ->assertOk()
             ->assertJson(['collapsed' => false]);
     }
+
+    public function test_user_can_customize_branding_favicon_and_landing_route(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+
+        $user = User::factory()->create([
+            'password' => 'StrongPass123',
+        ]);
+
+        // 1. Cập nhật trang mở đầu mặc định sau khi đăng nhập
+        $this->actingAs($user)
+            ->put(route('settings.appearance.update'), [
+                'density_mode' => 'comfortable',
+                'default_view' => 'list',
+                'default_landing_route' => 'daily-plan.index',
+            ])
+            ->assertRedirect(route('settings.index', ['tab' => 'appearance']));
+
+        $this->post(route('logout'));
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'StrongPass123',
+        ])->assertRedirect(route('daily-plan.index'));
+
+        // 2. Upload favicon + cập nhật tên thương hiệu, màu chủ đạo
+        $favicon = UploadedFile::fake()->image('my-icon.png', 200, 200);
+        $this->actingAs($user)
+            ->put(route('settings.branding.update'), [
+                'brand_name' => 'Work Pro',
+                'site_title' => 'Work Pro | Quản lý công việc',
+                'theme_color' => '#0F766E',
+                'favicon' => $favicon,
+            ])
+            ->assertRedirect(route('settings.index', ['tab' => 'appearance']));
+
+        Storage::disk('public')->assertExists('branding/favicon.png');
+        Storage::disk('public')->assertExists('pwa/favicon-32x32.png');
+
+        $this->get(route('pwa.manifest'))
+            ->assertOk()
+            ->assertJsonPath('short_name', 'Work Pro')
+            ->assertJsonPath('theme_color', '#0F766E');
+
+        // 3. Làm mới bộ nhớ đệm cá nhân
+        $this->actingAs($user)
+            ->post(route('settings.cache.clear'))
+            ->assertRedirect(route('settings.index', ['tab' => 'appearance']));
+    }
 }

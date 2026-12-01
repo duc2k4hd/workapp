@@ -263,6 +263,9 @@ Route::middleware(['auth', EnsureUserIsActiveMiddleware::class])->group(function
         Route::put('/notifications', [SettingsController::class, 'updateNotifications'])->name('notifications.update');
         Route::post('/notifications/test-email', [SettingsController::class, 'sendTestEmail'])->name('notifications.test-email');
         Route::put('/appearance', [SettingsController::class, 'updateAppearance'])->name('appearance.update');
+        Route::put('/branding', [SettingsController::class, 'updateBranding'])->name('branding.update');
+        Route::delete('/branding', [SettingsController::class, 'resetBranding'])->name('branding.reset');
+        Route::post('/clear-cache', [SettingsController::class, 'clearUserCache'])->name('cache.clear');
         Route::patch('/sidebar', [SettingsController::class, 'toggleSidebar'])->name('sidebar.toggle');
     });
 });

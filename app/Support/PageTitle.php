@@ -12,11 +12,9 @@ final class PageTitle
     public static function make(?string $pageTitle = null): string
     {
         if ($pageTitle === null || trim($pageTitle) === '') {
-            return (string) config('workapp.site_title', 'Quản Lý Công Việc Hàng Ngày Chi Tiết & Tiện Lợi | Work App');
+            return BrandingConfig::siteTitle();
         }
 
-        $brand = (string) config('workapp.brand_name', 'Work App');
-
-        return trim($pageTitle).' | '.$brand;
+        return trim($pageTitle).' | '.BrandingConfig::brandName();
     }
 }

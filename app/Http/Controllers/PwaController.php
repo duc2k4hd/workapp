@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Support\BrandingConfig;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -12,17 +13,19 @@ class PwaController extends Controller
 {
     public function manifest(): JsonResponse
     {
+        $branding = BrandingConfig::all();
+
         $payload = [
             'id' => '/',
-            'name' => (string) config('workapp.site_title'),
-            'short_name' => (string) config('workapp.brand_name'),
+            'name' => $branding['site_title'],
+            'short_name' => $branding['brand_name'],
             'description' => 'Quản lý công việc hàng ngày, kế hoạch ngày/tuần/tháng, mục tiêu và thời gian tập trung cá nhân.',
             'start_url' => '/',
             'scope' => '/',
             'display' => 'standalone',
             'orientation' => 'any',
             'background_color' => '#FFFFFF',
-            'theme_color' => '#2563EB',
+            'theme_color' => $branding['theme_color'],
             'lang' => 'vi',
             'icons' => [
                 [

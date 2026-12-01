@@ -313,41 +313,121 @@
                 </div>
             </section>
         @elseif ($activeTab === 'appearance')
-            <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-4 md:p-5">
-                <div class="mb-4 border-b border-[#E2E8F0] pb-3">
-                    <h2 class="text-[15px] font-semibold text-[#0F172A]">Giao diện & Hiển thị</h2>
-                    <p class="text-[12.5px] text-[#64748B]">Tùy chỉnh mật độ hiển thị và bố cục mặc định.</p>
-                </div>
+            <div class="space-y-5">
+                <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-4 md:p-5">
+                    <div class="mb-4 border-b border-[#E2E8F0] pb-3">
+                        <h2 class="text-[15px] font-semibold text-[#0F172A]">Giao diện & Hiển thị</h2>
+                        <p class="text-[12.5px] text-[#64748B]">Tùy chỉnh mật độ hiển thị, bố cục mặc định và trang mở đầu sau khi đăng nhập.</p>
+                    </div>
 
-                <form method="POST" action="{{ route('settings.appearance.update') }}" class="space-y-4">
-                    @csrf
-                    @method('PUT')
+                    <form method="POST" action="{{ route('settings.appearance.update') }}" class="space-y-4">
+                        @csrf
+                        @method('PUT')
 
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <x-select label="Mật độ hiển thị" name="density_mode">
-                            <option value="comfortable" @selected(old('density_mode', $setting->density_mode) === 'comfortable')>Thoải mái (Comfortable)</option>
-                            <option value="compact" @selected(old('density_mode', $setting->density_mode) === 'compact')>Gọn (Compact)</option>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <x-select label="Mật độ hiển thị" name="density_mode">
+                                <option value="comfortable" @selected(old('density_mode', $setting->density_mode) === 'comfortable')>Thoải mái (Comfortable)</option>
+                                <option value="compact" @selected(old('density_mode', $setting->density_mode) === 'compact')>Gọn (Compact)</option>
+                            </x-select>
+
+                            <x-select label="Chế độ xem danh sách mặc định" name="default_view">
+                                <option value="list" @selected(old('default_view', $setting->default_view) === 'list')>Danh sách (List View)</option>
+                                <option value="kanban" @selected(old('default_view', $setting->default_view) === 'kanban')>Bảng Kanban</option>
+                                <option value="compact" @selected(old('default_view', $setting->default_view) === 'compact')>Thu gọn (Compact View)</option>
+                            </x-select>
+                        </div>
+
+                        <x-select label="Trang mở đầu sau khi đăng nhập" name="default_landing_route">
+                            @foreach ($landingRoutes as $routeKey => $routeLabel)
+                                <option value="{{ $routeKey }}" @selected(old('default_landing_route', $setting->default_landing_route ?? 'dashboard') === $routeKey)>
+                                    {{ $routeLabel }}
+                                </option>
+                            @endforeach
                         </x-select>
 
-                        <x-select label="Chế độ xem danh sách mặc định" name="default_view">
-                            <option value="list" @selected(old('default_view', $setting->default_view) === 'list')>Danh sách (List View)</option>
-                            <option value="kanban" @selected(old('default_view', $setting->default_view) === 'kanban')>Bảng Kanban</option>
-                            <option value="compact" @selected(old('default_view', $setting->default_view) === 'compact')>Thu gọn (Compact View)</option>
-                        </x-select>
+                        <div class="rounded-[6px] border border-[#E2E8F0] px-3.5">
+                            <x-switch label="Thu gọn thanh điều hướng bên trái mặc định"
+                                      description="Áp dụng trên màn hình desktop để mở rộng không gian nội dung."
+                                      name="sidebar_collapsed"
+                                      :checked="old('sidebar_collapsed', $setting->sidebar_collapsed)" />
+                        </div>
+
+                        <div class="flex justify-end pt-2">
+                            <x-button type="submit">Lưu cài đặt giao diện</x-button>
+                        </div>
+                    </form>
+                </section>
+
+                {{-- Thương hiệu & Favicon --}}
+                <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-4 md:p-5">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+                        <div>
+                            <h2 class="text-[15px] font-semibold text-[#0F172A]">Thương hiệu & Favicon</h2>
+                            <p class="text-[12.5px] text-[#64748B]">Thay đổi biểu tượng tab trình duyệt (Favicon), bộ icon PWA, tên ứng dụng và màu chủ đạo.</p>
+                        </div>
+
+                        <form method="POST"
+                              action="{{ route('settings.branding.reset') }}"
+                              data-confirm="Khôi phục tên thương hiệu, màu chủ đạo và favicon về mặc định ban đầu?">
+                            @csrf
+                            @method('DELETE')
+                            <x-button type="submit" variant="secondary" size="sm">Khôi phục mặc định</x-button>
+                        </form>
                     </div>
 
-                    <div class="rounded-[6px] border border-[#E2E8F0] px-3.5">
-                        <x-switch label="Thu gọn thanh điều hướng bên trái mặc định"
-                                  description="Áp dụng trên màn hình desktop để mở rộng không gian nội dung."
-                                  name="sidebar_collapsed"
-                                  :checked="old('sidebar_collapsed', $setting->sidebar_collapsed)" />
-                    </div>
+                    <form method="POST" action="{{ route('settings.branding.update') }}" enctype="multipart/form-data" class="space-y-4">
+                        @csrf
+                        @method('PUT')
 
-                    <div class="flex justify-end pt-2">
-                        <x-button type="submit">Lưu cài đặt giao diện</x-button>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div class="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+                                <img src="/storage/pwa/favicon-32x32.png?v={{ $branding['favicon_version'] }}"
+                                     alt="Favicon hiện tại"
+                                     class="h-10 w-10 rounded object-contain">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="branding-favicon" class="block text-[13px] font-medium text-[#0F172A]">
+                                    Tải lên Favicon mới (PNG, JPG, WebP tối đa 2MB — khuyên dùng ảnh vuông >= 180×180px)
+                                </label>
+                                <input id="branding-favicon"
+                                       name="favicon"
+                                       type="file"
+                                       accept="image/png,image/jpeg,image/webp"
+                                       class="block text-[12.5px] text-[#64748B]">
+                                <p class="text-[11.5px] text-[#64748B]">Hệ thống tự động tạo <code>/favicon.ico</code> và bộ icon PWA đa kích thước ngay khi lưu.</p>
+                                @error('favicon')
+                                    <p class="text-[12px] text-[#DC2626]">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <x-input label="Tên ứng dụng (Sidebar & PWA)" name="brand_name" type="text" :value="old('brand_name', $branding['brand_name'])" required />
+                            <x-input label="Màu chủ đạo (Theme Color)" name="theme_color" type="color" :value="old('theme_color', $branding['theme_color'])" class="h-9 p-1" required />
+                        </div>
+
+                        <x-input label="Tiêu đề mặc định trên tab trình duyệt" name="site_title" type="text" :value="old('site_title', $branding['site_title'])" required />
+
+                        <div class="flex justify-end pt-2">
+                            <x-button type="submit">Lưu thương hiệu & Favicon</x-button>
+                        </div>
+                    </form>
+                </section>
+
+                {{-- Tiện ích bảo trì nhanh --}}
+                <section class="rounded-[6px] border border-[#E2E8F0] bg-[#F8FAFC] p-4 md:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-[14.5px] font-semibold text-[#0F172A]">Làm mới bộ nhớ đệm cá nhân</h2>
+                            <p class="text-[12.5px] text-[#64748B]">Xóa cache danh sách dự án trên thanh bên, số thông báo chưa đọc và cache thương hiệu để đồng bộ tức thì.</p>
+                        </div>
+                        <form method="POST" action="{{ route('settings.cache.clear') }}">
+                            @csrf
+                            <x-button type="submit" variant="secondary" size="sm">Làm mới ngay</x-button>
+                        </form>
                     </div>
-                </form>
-            </section>
+                </section>
+            </div>
         @endif
     </div>
 </x-app-layout>

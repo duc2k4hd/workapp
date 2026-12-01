@@ -1,3 +1,6 @@
+@php
+    $branding = \App\Support\BrandingConfig::all();
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -5,15 +8,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#2563EB">
+    <meta name="theme-color" content="{{ $branding['theme_color'] }}">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="{{ config('workapp.brand_name') }}">
+    <meta name="apple-mobile-web-app-title" content="{{ $branding['brand_name'] }}">
     <link rel="manifest" href="{{ route('pwa.manifest') }}">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="/storage/pwa/favicon-32x32.png">
-    <link rel="icon" type="image/png" href="/storage/branding/favicon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/storage/pwa/apple-touch-icon-180x180.png">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v={{ $branding['favicon_version'] }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="/storage/pwa/favicon-32x32.png?v={{ $branding['favicon_version'] }}">
+    <link rel="icon" type="image/png" href="/storage/branding/favicon.png?v={{ $branding['favicon_version'] }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="/storage/pwa/apple-touch-icon-180x180.png?v={{ $branding['favicon_version'] }}">
     <title>{{ \App\Support\PageTitle::make($pageTitle ?? null) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'assets/build')
 </head>

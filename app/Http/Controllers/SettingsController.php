@@ -11,13 +11,16 @@ use App\Http\Requests\Settings\UpdateNotificationSettingsRequest;
 use App\Http\Requests\Settings\UpdatePasswordRequest;
 use App\Http\Requests\Settings\UpdateProfileRequest;
 use App\Http\Requests\Settings\UpdateWorkSettingsRequest;
+use App\Services\BrandingService;
 use App\Services\NotificationDispatcher;
+use App\Support\BrandingConfig;
 use App\Support\DateTimeHelper;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -43,6 +46,15 @@ class SettingsController extends Controller
             'sessions' => $this->activeSessions($request),
             'taskStatuses' => [TaskStatus::Pending, TaskStatus::InProgress],
             'taskPriorities' => TaskPriority::cases(),
+            'branding' => BrandingConfig::all(),
+            'landingRoutes' => [
+                'dashboard' => 'Tổng Quan (Dashboard)',
+                'daily-plan.index' => 'Kế Hoạch Ngày',
+                'tasks.index' => 'Danh Sách Công Việc',
+                'calendar.index' => 'Lịch Công Việc',
+                'focus.index' => 'Focus & Tính Giờ',
+                'reports.index' => 'Báo Cáo Hiệu Suất',
+            ],
         ]);
     }
 
@@ -178,10 +190,52 @@ class SettingsController extends Controller
             'density_mode' => $validated['density_mode'],
             'sidebar_collapsed' => $request->boolean('sidebar_collapsed'),
             'default_view' => $validated['default_view'],
+            'default_landing_route' => $validated['default_landing_route'] ?? $setting->default_landing_route ?? 'dashboard',
         ]);
 
         return redirect()->route('settings.index', ['tab' => 'appearance'])
             ->with('status', 'Đã lưu cài đặt giao diện.');
+    }
+
+    public function updateBranding(Request $request, BrandingService $brandingService): RedirectResponse
+    {
+        $maxKb = (int) config('workapp.upload.max_avatar_size_kb', 2048);
+
+        $data = $request->validate([
+            'brand_name' => ['required', 'string', 'max:60'],
+            'site_title' => ['required', 'string', 'max:160'],
+            'theme_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'favicon' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', "max:{$maxKb}"],
+        ], [
+            'brand_name.required' => 'Vui lòng nhập tên thương hiệu.',
+            'site_title.required' => 'Vui lòng nhập tiêu đề website.',
+            'theme_color.regex' => 'Mã màu chủ đạo phải đúng định dạng hex (ví dụ #2563EB).',
+            'favicon.mimes' => 'Favicon chỉ hỗ trợ định dạng PNG, JPG hoặc WebP.',
+        ]);
+
+        $brandingService->update($data, $request->file('favicon'));
+
+        return redirect()->route('settings.index', ['tab' => 'appearance'])
+            ->with('status', 'Đã cập nhật thương hiệu và favicon.');
+    }
+
+    public function resetBranding(BrandingService $brandingService): RedirectResponse
+    {
+        $brandingService->reset();
+
+        return redirect()->route('settings.index', ['tab' => 'appearance'])
+            ->with('status', 'Đã khôi phục thương hiệu và favicon mặc định.');
+    }
+
+    public function clearUserCache(Request $request): RedirectResponse
+    {
+        $userId = (int) $request->user()->id;
+        Cache::forget("workapp:shell_projects:{$userId}");
+        Cache::forget("workapp:unread_notifications:{$userId}");
+        BrandingConfig::clearCache();
+
+        return redirect()->route('settings.index', ['tab' => 'appearance'])
+            ->with('status', 'Đã làm mới bộ nhớ đệm giao diện.');
     }
 
     public function toggleSidebar(Request $request): JsonResponse
