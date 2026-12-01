@@ -14,7 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'email', 'password', 'avatar_path', 'notification_email', 'last_login_at'])]
+#[Fillable(['name', 'email', 'password', 'is_active', 'avatar_path', 'notification_email', 'last_login_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -32,7 +32,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        $superAdminEmail = strtolower(trim((string) config('workapp.auth.super_admin_email', 'admin@workapp.ap.vn')));
+
+        return $superAdminEmail !== '' && strtolower(trim((string) $this->email)) === $superAdminEmail;
     }
 
     /**

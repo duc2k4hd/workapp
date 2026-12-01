@@ -49,5 +49,6 @@ return [
         'login_rate_limit_decay_seconds' => 60,
         'min_password_length' => 10,
         'remember_duration_minutes' => 30 * 24 * 60, // 30 ngày
+        'super_admin_email' => env('WORKAPP_SUPER_ADMIN_EMAIL', 'admin@workapp.ap.vn'),
     ],
 ];

@@ -57,6 +57,15 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $authenticated = Auth::user();
+        if ($authenticated !== null && $authenticated->is_active === false) {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Tài khoản này đã bị quản trị viên khóa.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

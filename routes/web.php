@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
@@ -30,6 +31,8 @@ use App\Http\Controllers\TaskReminderController;
 use App\Http\Controllers\TimeEntryController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\WeeklyPlanController;
+use App\Http\Middleware\EnsureSuperAdminMiddleware;
+use App\Http\Middleware\EnsureUserIsActiveMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthCheckController::class)->name('health');
@@ -52,7 +55,7 @@ Route::middleware('guest')->group(function (): void {
         ->name('password.update');
 });
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', EnsureUserIsActiveMiddleware::class])->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/dashboard/widgets', [DashboardController::class, 'updateWidgets'])->name('dashboard.widgets');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -207,6 +210,16 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/{filename}/download', [BackupController::class, 'download'])->name('download');
         Route::post('/{filename}/restore', [BackupController::class, 'restore'])->name('restore');
         Route::delete('/{filename}', [BackupController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::middleware(EnsureSuperAdminMiddleware::class)->prefix('admin/users')->name('admin.users.')->group(function (): void {
+        Route::get('/', [UserManagementController::class, 'index'])->name('index');
+        Route::post('/', [UserManagementController::class, 'store'])->name('store');
+        Route::put('/{managedUser}', [UserManagementController::class, 'update'])->name('update');
+        Route::patch('/{managedUser}/password', [UserManagementController::class, 'updatePassword'])->name('password');
+        Route::patch('/{managedUser}/toggle-active', [UserManagementController::class, 'toggleActive'])->name('toggle-active');
+        Route::delete('/{managedUser}/sessions', [UserManagementController::class, 'destroySessions'])->name('sessions.destroy');
+        Route::delete('/{managedUser}', [UserManagementController::class, 'destroy'])->name('destroy');
     });
 
     Route::prefix('checklists')->name('checklists.')->group(function (): void {
