@@ -8,9 +8,11 @@ use App\Models\Goal;
 use App\Models\Note;
 use App\Models\Project;
 use App\Models\Task;
+use App\Models\TaskChecklist;
 use App\Models\User;
 use App\Support\DateTimeHelper;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class SearchService
 {
@@ -35,14 +37,34 @@ class SearchService
         $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmed);
         $pattern = "%{$escaped}%";
 
+        // Tách lookup ID từ checklist & tag ra khỏi OR để tránh N correlated subqueries trên bảng tasks lớn.
+        $checklistMatchedTaskIds = TaskChecklist::query()
+            ->whereHas('task', fn (Builder $tq): Builder => $tq->where('user_id', $user->id))
+            ->whereRaw("content LIKE ? ESCAPE '!'", [$pattern])
+            ->limit(50)
+            ->pluck('task_id')
+            ->all();
+
+        $tagMatchedTaskIds = DB::table('task_tags')
+            ->join('tags', 'tags.id', '=', 'task_tags.tag_id')
+            ->where('tags.user_id', $user->id)
+            ->whereRaw("tags.name LIKE ? ESCAPE '!'", [$pattern])
+            ->limit(50)
+            ->pluck('task_tags.task_id')
+            ->all();
+
+        $extraTaskIds = array_values(array_unique(array_merge($checklistMatchedTaskIds, $tagMatchedTaskIds)));
+
         $tasks = Task::query()
             ->where('user_id', $user->id)
-            ->where(function (Builder $q) use ($pattern): void {
+            ->where(function (Builder $q) use ($pattern, $extraTaskIds): void {
                 $q->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
                     ->orWhereRaw("description LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("note LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereHas('checklists', fn (Builder $cq): Builder => $cq->whereRaw("content LIKE ? ESCAPE '!'", [$pattern]))
-                    ->orWhereHas('tags', fn (Builder $tq): Builder => $tq->whereRaw("name LIKE ? ESCAPE '!'", [$pattern]));
+                    ->orWhereRaw("note LIKE ? ESCAPE '!'", [$pattern]);
+
+                if ($extraTaskIds !== []) {
+                    $q->orWhereIn('id', $extraTaskIds);
+                }
             })
             ->with('project:id,name,color')
             ->orderByDesc('updated_at')

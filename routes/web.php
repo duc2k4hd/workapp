@@ -6,6 +6,7 @@ use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DailyPlanController;
@@ -195,6 +196,15 @@ Route::middleware('auth')->group(function (): void {
     Route::prefix('reports')->name('reports.')->group(function (): void {
         Route::get('/', [ReportController::class, 'index'])->name('index');
         Route::get('/export', [ReportController::class, 'export'])->name('export');
+    });
+
+    Route::prefix('backups')->name('backups.')->group(function (): void {
+        Route::get('/', [BackupController::class, 'index'])->name('index');
+        Route::post('/', [BackupController::class, 'store'])->name('store');
+        Route::post('/upload-restore', [BackupController::class, 'uploadRestore'])->name('upload-restore');
+        Route::get('/{filename}/download', [BackupController::class, 'download'])->name('download');
+        Route::post('/{filename}/restore', [BackupController::class, 'restore'])->name('restore');
+        Route::delete('/{filename}', [BackupController::class, 'destroy'])->name('destroy');
     });
 
     Route::prefix('checklists')->name('checklists.')->group(function (): void {

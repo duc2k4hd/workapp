@@ -82,10 +82,11 @@
 - **Test**: `PwaAndMobileTest`, `AuthenticationTest` (68/68 tests toàn suite pass).
 
 ## Phase 10 — Hardening
-- [ ] Security audit, Performance & DB index audit với dữ liệu giả lập >= 10.000 tasks, 100 projects.
-- [ ] Full regression & MySQL concurrency testing.
-- [ ] Backup & Restore (DB + files, lưu ngoài public, có xác nhận) & Thùng rác auto-cleanup theo retention.
+- [x] Security audit (XSS escaping, Mass Assignment protection, private backup/attachment access, path traversal/Zip Slip guards) & Performance/DB index audit + tối ưu `SearchService` với benchmark >= 10.000 tasks, 100 projects.
+- [x] Full regression suite (`72/72` tests pass).
+- [x] Backup & Restore (`BackupService`, `BackupController`, `workapp:backup` lưu `.zip` ngoài public tại `storage/app/private/backups/`, yêu cầu password + `KHOI PHUC`) & Thùng rác auto-cleanup (`workapp:cleanup-trash`) theo `trash_retention_days`.
 - **Dependency**: Phase 9.
+- **Test**: `BackupAndCleanupTest`, `SecurityAndPerformanceAuditTest` (72/72 tests toàn suite pass).
 
 ## Phase 11 — Production
 - [ ] Cấu hình server `https://workapp.id.vn`, Cron, Supervisor Queue Worker, SMTP, Backup tự động, Health check, Production Readiness Checklist.

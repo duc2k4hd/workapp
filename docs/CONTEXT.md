@@ -91,8 +91,8 @@ Xây dựng hệ sinh thái quản lý công việc cá nhân thống nhất (kh
 20. [BACKUP_CONTEXT.md](modules/BACKUP_CONTEXT.md) — Backup, Restore & Thùng rác
 
 ## 14. Trạng thái phát triển hiện tại
-- **Phase hiện tại**: Đã hoàn thành Phase 9 (PWA & Mobile Experience), chuẩn bị bước sang Phase 10 (Hardening: Backup/Restore, Trash auto-cleanup, Security & Performance Audit).
-- **Code hiện có**: Foundation (Phase 1) + Core Task (Phase 2) + Daily Plan & Dashboard (Phase 3) + Weekly/Monthly/Goals (Phase 4) + Automation Recurring/Rollover (Phase 5) + Notification & Email Outbox/Dispatcher (Phase 6) + Productivity Calendar/Focus/Search/Notes/Attachments (Phase 7) + Reporting & Dashboard Widgets (Phase 8) + PWA & Mobile (Phase 9).
+- **Phase hiện tại**: Đã hoàn thành Phase 10 (Hardening: Backup & Restore ngoài public, Auto-cleanup Trash, Security & Performance Audit 10.000 tasks), chuẩn bị bước sang Phase 11 (Production Readiness).
+- **Code hiện có**: Đã hoàn chỉnh toàn bộ nghiệp vụ từ Phase 1 đến Phase 10 (Auth, Core Tasks, Daily/Weekly/Monthly Plans, Goals, Recurring/Rollover, Notifications/Email, Calendar/Focus/Search/Notes/Attachments, Reporting/Exports, PWA/Mobile, Backup/Restore & Hardening).
 - **Tiến độ chi tiết**: Xem [PROGRESS.md](PROGRESS.md) và [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
 
 ## 15. Giới hạn không được phép vi phạm

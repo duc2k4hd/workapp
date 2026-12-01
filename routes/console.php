@@ -62,3 +62,13 @@ Schedule::command('workapp:cleanup-temp-files')
     ->dailyAt('03:30')
     ->timezone($appTimezone)
     ->withoutOverlapping();
+
+Schedule::command('workapp:cleanup-trash')
+    ->dailyAt('03:45')
+    ->timezone($appTimezone)
+    ->withoutOverlapping();
+
+Schedule::command('workapp:backup')
+    ->dailyAt('04:00')
+    ->timezone($appTimezone)
+    ->withoutOverlapping();
