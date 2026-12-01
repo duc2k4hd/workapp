@@ -12,6 +12,7 @@ use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DailyPlanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
+use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\MonthlyPlanController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\TrashController;
 use App\Http\Controllers\WeeklyPlanController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/health', HealthCheckController::class)->name('health');
 Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
 Route::get('/sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.sw');
 Route::get('/offline', [PwaController::class, 'offline'])->name('pwa.offline');

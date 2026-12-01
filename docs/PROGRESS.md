@@ -14,9 +14,8 @@
 - **Phase 8 — Reporting**: [x] Đã triển khai và kiểm thử thành công (65 tests / 598 assertions pass; Vite build tại `public/assets/build`).
 - **Phase 9 — PWA và Mobile**: [x] Đã triển khai và kiểm thử thành công (68 tests / 633 assertions pass; 5 PWA PNG icons tại `storage/app/public/pwa/` + Vite build tại `public/assets/build`).
 - **Phase 10 — Hardening**: [x] Đã triển khai và kiểm thử thành công (72 tests / 673 assertions pass; Backup/Restore ngoài public, Cleanup Trash theo retention, tối ưu `SearchService` & Benchmark 10.000 tasks / 100 projects).
-- **Phase 11 — Production**: [ ] Chưa triển khai.
+- **Phase 11 — Production**: [x] Đã triển khai và kiểm thử thành công (74 tests / 687 assertions pass; `.env.production.example`, `robots.txt`, `/health`, `workapp:health-check`, hướng dẫn Nginx/Cron/Supervisor trong `docs/DEPLOYMENT.md`).
 
-## Chi tiết bước tiếp theo
-1. Bắt đầu **Phase 11 — Production**:
-   - Hoàn thiện tài liệu & cấu hình triển khai `https://workapp.id.vn` (`docs/DEPLOYMENT.md`, `.env.production.example`, Health check endpoint `/up` hoặc chi tiết cấu hình Nginx/PHP-FPM/Supervisor/Cron).
-   - Kiểm tra cấu hình môi trường thực tế (`APP_ENV`, `APP_DEBUG`, queue worker, scheduler cron, storage symlink, Vite build), chạy Production Readiness Checklist & toàn bộ bộ kiểm thử lần cuối.
+## Trạng thái tổng thể
+- **Toàn bộ 11 Phase (Phase 0 – Phase 11)** đã được triển khai hoàn chỉnh, đồng nhất dữ liệu, kiểm thử tự động pass 100% (`74 passed, 687 assertions`), định dạng code đạt chuẩn Laravel Pint, và sẵn sàng triển khai thực tế lên `https://workapp.id.vn`.
+- Xem chi tiết quy trình đưa lên server tại [docs/DEPLOYMENT.md](DEPLOYMENT.md).

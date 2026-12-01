@@ -132,6 +132,7 @@ class AuthenticationTest extends TestCase
             'pwa.manifest',
             'pwa.sw',
             'pwa.offline',
+            'health',
         ];
 
         foreach (Route::getRoutes() as $route) {

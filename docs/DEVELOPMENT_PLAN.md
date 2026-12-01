@@ -89,5 +89,7 @@
 - **Test**: `BackupAndCleanupTest`, `SecurityAndPerformanceAuditTest` (72/72 tests toàn suite pass).
 
 ## Phase 11 — Production
-- [ ] Cấu hình server `https://workapp.id.vn`, Cron, Supervisor Queue Worker, SMTP, Backup tự động, Health check, Production Readiness Checklist.
+- [x] Cấu hình chuẩn production `https://workapp.id.vn` (`.env.production.example`, `public/robots.txt` chặn crawl, Nginx TLS/assets/security, Cron & Supervisor Queue Worker trong `docs/DEPLOYMENT.md`).
+- [x] Health check (`/up`, `/health` JSON tối giản, `workapp:health-check` CLI), kiểm tra `route:cache` + `view:cache` + `config:cache`, Production Readiness Checklist.
 - **Dependency**: Phase 10.
+- **Test**: `ProductionReadinessTest`, full suite (`74/74` tests pass, `687` assertions).

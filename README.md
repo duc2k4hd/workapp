@@ -11,9 +11,9 @@
 
 ## Tech Stack Hiện Tại
 
-- **Backend**: Laravel `^13.17` (v13.44.1), PHP `8.4.4`, Eloquent ORM, Queue (`database`), Cache (`database`), Session (`database`).
-- **Database**: MySQL / MariaDB (Production & Local), SQLite `:memory:` (Unit/Feature test nhanh; concurrency & locking test chạy trên MySQL).
-- **Frontend**: Blade Templates, Alpine.js, Tailwind CSS v4 (`@tailwindcss/vite` ^4.0.0), Vite `^8.0.0`, Lucide Icons, Font Be Vietnam Pro / Inter (self-hosted).
+- **Backend**: Laravel `^13.17`, PHP `8.4+`, Eloquent ORM, Queue (`database`), Cache (`database`), Session (`database`).
+- **Database**: MySQL / MariaDB (Production & Local), SQLite `:memory:` (Unit/Feature test nhanh).
+- **Frontend**: Blade Templates, Vanilla ES6 Modules, Tailwind CSS v4 (`@tailwindcss/vite` ^4.0.0), Vite `^8.0.0`, SVG Icons nội bộ, PWA Service Worker.
 - **Testing & Quality**: PHPUnit `^12.5.12`, Laravel Pint `^1.27`.
 
 ---
