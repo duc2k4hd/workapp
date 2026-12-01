@@ -91,8 +91,8 @@ Xây dựng hệ sinh thái quản lý công việc cá nhân thống nhất (kh
 20. [BACKUP_CONTEXT.md](modules/BACKUP_CONTEXT.md) — Backup, Restore & Thùng rác
 
 ## 14. Trạng thái phát triển hiện tại
-- **Phase hiện tại**: Đã hoàn thành Phase 2 (Core Task Management), chuẩn bị bước sang Phase 3 (Daily Planning).
-- **Code hiện có**: Foundation (Phase 1) + Core Task Management (Phase 2): `tasks`, `task_checklists`, `projects`, `tags`, `task_activities`, `TrashController`, List/Kanban/Compact views, Right Detail Drawer, Optimistic UI + Undo + Conflict check.
+- **Phase hiện tại**: Đã hoàn thành Phase 3 (Daily Planning), chuẩn bị bước sang Phase 4 (Weekly, Monthly và Goals).
+- **Code hiện có**: Foundation (Phase 1) + Core Task Management (Phase 2) + Daily Planning & Dashboard Hôm Nay (Phase 3).
 - **Tiến độ chi tiết**: Xem [PROGRESS.md](PROGRESS.md) và [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
 
 ## 15. Giới hạn không được phép vi phạm

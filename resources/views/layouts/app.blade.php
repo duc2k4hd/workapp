@@ -54,6 +54,12 @@
                     <span class="sidebar-label truncate">Tổng Quan</span>
                 </a>
 
+                <a href="{{ route('daily-plan.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('daily-plan.index') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="calendar" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Kế Hoạch Ngày</span>
+                </a>
+
                 <a href="{{ route('tasks.index', ['scope' => 'today']) }}"
                    class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('tasks.*') && $currentScope === 'today' ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
                     <x-icon name="sun" class="h-4 w-4 shrink-0" />
@@ -86,6 +92,12 @@
                    class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('projects.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
                     <x-icon name="folder" class="h-4 w-4 shrink-0" />
                     <span class="sidebar-label truncate">Dự Án</span>
+                </a>
+
+                <a href="{{ route('daily-plan.history') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('daily-plan.history') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="calendar-days" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Lịch Sử Kế Hoạch</span>
                 </a>
 
                 <a href="{{ route('trash.index') }}"
@@ -217,16 +229,16 @@
     {{-- Mobile Bottom Navigation --}}
     <nav class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#E2E8F0] bg-white pb-safe md:hidden"
          aria-label="Điều hướng di động">
-        <a href="{{ route('tasks.index', ['scope' => 'today']) }}"
-           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('tasks.*') && $currentScope === 'today' ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
+        <a href="{{ route('dashboard') }}"
+           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('dashboard') ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
             <x-icon name="sun" class="h-5 w-5" />
             <span>Hôm Nay</span>
         </a>
 
-        <a href="{{ route('tasks.index') }}"
-           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('tasks.*') && $currentScope === 'all' ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
-            <x-icon name="check-square" class="h-5 w-5" />
-            <span>Công Việc</span>
+        <a href="{{ route('daily-plan.index') }}"
+           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('daily-plan.*') ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
+            <x-icon name="calendar" class="h-5 w-5" />
+            <span>Kế Hoạch</span>
         </a>
 
         <button type="button"
@@ -239,10 +251,10 @@
             <span>Thêm</span>
         </button>
 
-        <a href="{{ route('projects.index') }}"
-           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('projects.*') ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
-            <x-icon name="folder" class="h-5 w-5" />
-            <span>Dự Án</span>
+        <a href="{{ route('tasks.index') }}"
+           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('tasks.*') ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
+            <x-icon name="check-square" class="h-5 w-5" />
+            <span>Công Việc</span>
         </a>
 
         <button type="button"
@@ -255,9 +267,13 @@
 
     <x-bottom-sheet id="mobile-more-sheet" title="Menu Chức Năng">
         <div class="space-y-1">
-            <a href="{{ route('dashboard') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
-                <x-icon name="layout-dashboard" class="h-5 w-5 text-[#64748B]" />
-                <span>Tổng Quan</span>
+            <a href="{{ route('projects.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="folder" class="h-5 w-5 text-[#64748B]" />
+                <span>Dự Án</span>
+            </a>
+            <a href="{{ route('daily-plan.history') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="calendar-days" class="h-5 w-5 text-[#64748B]" />
+                <span>Lịch Sử Kế Hoạch</span>
             </a>
             <a href="{{ route('tasks.index', ['scope' => 'inbox']) }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="inbox" class="h-5 w-5 text-[#64748B]" />

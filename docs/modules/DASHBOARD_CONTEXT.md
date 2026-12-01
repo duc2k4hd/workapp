@@ -1,18 +1,14 @@
 # Module Context: DASHBOARD (Tổng Quan)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 3 cơ bản, Phase 8 hoàn chỉnh)
-- **Mục tiêu**: Cung cấp màn hình làm việc trung tâm thực dụng: thấy ngay kế hoạch hôm nay, việc cần làm, việc quá hạn, việc chuyển tiếp và tiến độ thực tế.
-- **Phạm vi**: Ngày hiện tại (`Asia/Ho_Chi_Minh`), kế hoạch hôm nay, thống kê trong ngày (tổng/xong/chưa xong/đang làm/quá hạn/chuyển tiếp), tiến độ ngày/tuần/tháng, deadline sắp tới, P1/P2, mục tiêu đang chạy, việc định kỳ hôm nay, thời gian đã ghi nhận, ghi chú nhanh, thông báo chưa đọc, việc trì hoãn nhiều lần, tùy chỉnh widget.
-- **Business Rules**:
-  - Không hiển thị hero section hoặc câu chào chiếm diện tích.
-  - Trên mobile ưu tiên danh sách việc hôm nay & thao tác nhanh hơn biểu đồ.
-  - Số liệu thống kê phải khớp 100% công thức trong `BUSINESS_RULES.md` (không đếm trùng, không đếm `cancelled` vào mẫu số tỷ lệ).
-- **Data Model & Relationships**: Tổng hợp read-only từ `daily_plans`, `daily_plan_tasks`, `tasks`, `goals`, `time_entries`, `notes`, `notifications`, `user_settings.dashboard_widgets`.
-- **Thành phần dự kiến**: `DashboardController`, `DashboardService` (eager load & query tối ưu, không N+1).
-- **Luồng Frontend**: Trang chủ sau đăng nhập (`Tổng Quan | Work App`), hỗ trợ check hoàn thành nhanh & mở Detail Drawer bên phải.
-- **Validation**: Validate cấu hình ẩn/hiện & thứ tự widget khi lưu vào `user_settings`.
-- **Module phụ thuộc**: `DAILY_PLAN`, `TASK`, `WEEKLY_PLAN`, `MONTHLY_PLAN`, `GOAL`, `TIME_TRACKING`, `NOTIFICATION`.
-- **Edge cases**: Ngày chưa có kế hoạch, kế hoạch rỗng (hiển thị "Chưa có dữ liệu"), múi giờ chuyển ngày `00:00` VN.
-- **Test cases**: Hiển thị đúng số liệu ngày/tuần/tháng, không N+1 query, lưu tùy chỉnh widget.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+- **Trạng thái**: `[x] Đã triển khai nền tảng nghiệp vụ` (Phase 3 — mở rộng widget tuần/tháng/mục tiêu/time tracking & tùy chỉnh widget ở Phase 4, 7, 8)
+- **Mục tiêu**: Màn hình làm việc trung tâm thực dụng: thấy ngay kế hoạch hôm nay, việc cần làm, việc quá hạn, việc ưu tiên cao, việc trì hoãn và tiến độ thực tế.
+- **Phạm vi đã triển khai**:
+  - Hiển thị ngày hiện tại (`Asia/Ho_Chi_Minh`), trạng thái kế hoạch hôm nay + nút Xác nhận kế hoạch nhanh.
+  - Thống kê trong ngày: việc hôm nay (tổng/đang làm), hoàn thành/chưa xong, tiến độ ngày (loại `cancelled`), số việc quá hạn, số việc chuyển tiếp & Inbox.
+  - Danh sách việc hôm nay (hỗ trợ check hoàn thành + Undo + Right Detail Drawer + thêm nhanh việc hôm nay).
+  - Khối Ưu tiên cao (P1/P2), Quá hạn cần xử lý, Trì hoãn nhiều lần.
+- **Files hiện có**:
+  - `app/Services/DashboardService.php`, `app/Http/Controllers/DashboardController.php`
+  - `resources/views/dashboard/index.blade.php`
+- **Chưa hoàn thành**: Widget tiến độ tuần/tháng, mục tiêu, thời gian làm việc, thông báo chưa đọc & tùy chỉnh ẩn/hiện widget (Phase 4, 6, 7, 8).
 - **Known issues**: Chưa có.

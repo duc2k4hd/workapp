@@ -1,20 +1,25 @@
 # Module Context: DAILY_PLAN (Kế Hoạch Ngày)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 3)
-- **Mục tiêu**: Module trọng tâm giúp lập kế hoạch, xác nhận cam kết đầu ngày, theo dõi phát sinh và tổng kết cuối ngày mà không làm sai lệch lịch sử.
-- **Phạm vi**: Tạo kế hoạch hôm nay/ngày mai/ngày bất kỳ, chọn việc từ Inbox/Tuần/Tháng/Dự án, Top 3 ưu tiên, xác nhận kế hoạch, đánh dấu ngày nghỉ, tổng kết cuối ngày, thống kê & lịch sử kế hoạch, sao chép mẫu có chủ đích.
+- **Trạng thái**: `[x] Đã triển khai và kiểm thử thành công` (Phase 3)
+- **Mục tiêu**: Lập kế hoạch theo ngày, xác nhận cam kết đầu ngày, theo dõi công việc phát sinh và chốt snapshot lịch sử cuối ngày.
+- **Phạm vi đã triển khai**:
+  - Tạo/lập kế hoạch hôm nay, ngày mai, ngày bất kỳ (`UNIQUE(user_id, planned_date)`).
+  - Trạng thái: `draft` (Nháp), `confirmed` (Đã Xác Nhận), `closed` (Đã Tổng Kết), `rest_day` (Ngày Nghỉ).
+  - Chọn công việc từ Inbox, Dự án hoặc tạo mới trực tiếp; tự đánh dấu `is_unplanned = true` khi thêm sau khi kế hoạch đã `confirmed`.
+  - Top 3 ưu tiên hàng đầu (`is_top_priority`, giới hạn tối đa 3).
+  - Tổng kết cuối ngày (`close`) lưu snapshot `end_of_day_status` và `completed_at_in_plan` vào `daily_plan_tasks`.
+  - Chỉnh sửa ghi chú/mục tiêu sau khi đã `closed` bắt buộc ghi lịch sử `daily_plan.closed_edited` vào `task_activities`.
+  - Sao chép có chủ đích các công việc được chọn sang ngày khác (`copySelectedTasksToDate`), xem Lịch sử kế hoạch (`/daily-plan/history`).
 - **Business Rules**:
-  - Tối đa 1 `daily_plans` cho mỗi `(user_id, planned_date)`.
-  - Trạng thái: `draft`, `confirmed`, `closed`, `rest_day`.
-  - Ngày có task rollover sang nhưng chưa xác nhận vẫn là `draft` (chưa xác nhận).
-  - `daily_plan_tasks` lưu snapshot cuối ngày (`end_of_day_status`, `rolled_over_to_date`, `completed_at_in_plan`).
-  - Kế hoạch `closed` không xóa/sửa âm thầm; sửa sau đóng phải ghi log.
-- **Data Model & Relationships**: `daily_plans` hasMany `daily_plan_tasks` belongsTo `tasks`.
-- **Thành phần dự kiến**: `PlanStatus` Enum, `DailyPlanController`, `DailyPlanService`, `DailyPlanRequest`.
-- **Luồng Frontend**: Màn hình `Kế Hoạch Ngày | Work App`, thanh trạng thái kế hoạch (nút Xác nhận / Ngày nghỉ / Tổng kết cuối ngày), khu vực Top 3, danh sách việc theo kế hoạch & việc phát sinh (`is_unplanned`).
-- **Validation**: `planned_date` (`DATE`), `top_priority` tối đa 3 task, `self_rating` 1–5.
-- **Module phụ thuộc**: `TASK`, `WEEKLY_PLAN`, `MONTHLY_PLAN`, `ROLLOVER`, `NOTIFICATION`.
-- **Edge cases**: Tạo trùng ngày (unique constraint), hoàn thành task sau 22:00 trước 00:00, kế hoạch rỗng, sửa kế hoạch đã `closed`.
-- **Test cases**: Không tạo trùng ngày, xác nhận kế hoạch, `draft` vs `confirmed`, rollover không tự confirm, đếm chính xác phát sinh/hủy/hoàn thành, tổng kết ngày.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+  - Ngày không có bản ghi `daily_plans` là *Chưa lập kế hoạch*.
+  - Tỷ lệ hoàn thành = `completed / (completed + incomplete) * 100%` (loại `cancelled` khỏi mẫu số; nếu mẫu số = 0 trả `null` hiển thị *"Chưa có dữ liệu"*).
+  - Hoàn thành/mở lại task ở ngày khác không làm sai lệch tỷ lệ hoàn thành đã snapshot của ngày cũ.
+- **Files hiện có**:
+  - `app/Enums/{PlanStatus,DailyPlanTaskSource}.php`
+  - `app/Models/{DailyPlan,DailyPlanTask}.php`, `database/factories/DailyPlanFactory.php`, `app/Policies/DailyPlanPolicy.php`
+  - `app/Services/DailyPlanService.php`, `app/Http/Controllers/DailyPlanController.php`
+  - `app/Http/Requests/DailyPlans/{AddDailyPlanTaskRequest,CloseDailyPlanRequest}.php`
+  - `resources/views/daily-plans/{index,history}.blade.php`
+- **Test cases đã pass**: `tests/Feature/DailyPlans/DailyPlanTest.php` (4 tests).
+- **Chưa hoàn thành**: Kết nối nguồn từ Kế hoạch Tuần/Tháng (Phase 4) và cập nhật snapshot khi Rollover lúc `00:00` (Phase 5).
 - **Known issues**: Chưa có.

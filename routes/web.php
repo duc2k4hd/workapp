@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\ChecklistController;
+use App\Http\Controllers\DailyPlanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SettingsController;
@@ -32,6 +33,20 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+
+    Route::prefix('daily-plan')->name('daily-plan.')->group(function (): void {
+        Route::get('/', [DailyPlanController::class, 'index'])->name('index');
+        Route::get('/history', [DailyPlanController::class, 'history'])->name('history');
+        Route::post('/ensure', [DailyPlanController::class, 'ensure'])->name('ensure');
+        Route::post('/confirm', [DailyPlanController::class, 'confirm'])->name('confirm');
+        Route::post('/rest-day', [DailyPlanController::class, 'markRestDay'])->name('rest-day');
+        Route::post('/close', [DailyPlanController::class, 'close'])->name('close');
+        Route::put('/{dailyPlan}', [DailyPlanController::class, 'update'])->name('update');
+        Route::post('/tasks', [DailyPlanController::class, 'addTask'])->name('tasks.add');
+        Route::delete('/{dailyPlan}/tasks/{task}', [DailyPlanController::class, 'removeTask'])->name('tasks.remove');
+        Route::patch('/{dailyPlan}/tasks/{task}/top-priority', [DailyPlanController::class, 'toggleTopPriority'])->name('tasks.top-priority');
+        Route::post('/{dailyPlan}/copy-to', [DailyPlanController::class, 'copyFromDate'])->name('copy-to');
+    });
 
     Route::prefix('tasks')->name('tasks.')->group(function (): void {
         Route::get('/', [TaskController::class, 'index'])->name('index');

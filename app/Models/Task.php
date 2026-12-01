@@ -131,6 +131,14 @@ class Task extends Model
     }
 
     /**
+     * @return HasMany<DailyPlanTask, $this>
+     */
+    public function dailyPlanItems(): HasMany
+    {
+        return $this->hasMany(DailyPlanTask::class);
+    }
+
+    /**
      * @param  Builder<self>  $query
      * @return Builder<self>
      */

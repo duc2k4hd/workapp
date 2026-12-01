@@ -67,6 +67,14 @@ class User extends Authenticatable
         return $this->hasMany(Task::class);
     }
 
+    /**
+     * @return HasMany<DailyPlan, $this>
+     */
+    public function dailyPlans(): HasMany
+    {
+        return $this->hasMany(DailyPlan::class);
+    }
+
     public function getOrCreateSetting(): UserSetting
     {
         return $this->setting()->firstOrCreate(

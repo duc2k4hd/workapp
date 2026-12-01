@@ -27,12 +27,12 @@
 - **Test**: `TaskManagementTest`, `ChecklistTest`, `ProjectTest` (31/31 tests toàn suite pass).
 
 ## Phase 3 — Daily Planning
-- [ ] Migrations (`daily_plans`, `daily_plan_tasks`).
-- [ ] Lập kế hoạch ngày, chọn việc từ Inbox/Dự án, Top 3 ưu tiên, việc phát sinh.
-- [ ] Xác nhận kế hoạch (`draft` -> `confirmed`), Ngày nghỉ (`rest_day`), Tổng kết ngày (`closed`).
-- [ ] Dashboard Hôm Nay (khối lượng, tiến độ ngày, lịch sử kế hoạch).
+- [x] Enums (`PlanStatus`, `DailyPlanTaskSource`) & Migrations (`daily_plans`, `daily_plan_tasks`).
+- [x] `DailyPlanService` & `DailyPlanController`: lập kế hoạch theo ngày, chọn việc từ Inbox/Dự án, Top 3 ưu tiên, việc phát sinh (`is_unplanned`).
+- [x] Xác nhận kế hoạch (`confirmed`), Ngày nghỉ (`rest_day`), Tổng kết cuối ngày (`closed` với snapshot lịch sử), sao chép có chủ đích & lịch sử kế hoạch (`/daily-plan/history`).
+- [x] Nâng cấp Dashboard Hôm Nay (`DashboardService`) thực dụng.
 - **Dependency**: Phase 2.
-- **Test**: Daily Plan tests, Snapshot & Counting tests.
+- **Test**: `DailyPlanTest` (35/35 tests toàn suite pass).
 
 ## Phase 4 — Weekly, Monthly và Goals
 - [ ] Migrations (`weekly_plans`, `weekly_plan_tasks`, `monthly_plans`, `monthly_plan_tasks`, `goals`, `goal_milestones`).

@@ -4,24 +4,29 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Support\DateTimeHelper;
+use App\Enums\TaskPriority;
+use App\Enums\TaskStatus;
+use App\Services\DashboardService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        private readonly DashboardService $dashboardService,
+    ) {}
+
     public function index(Request $request): View
     {
         $user = $request->user();
-        $setting = $user?->getOrCreateSetting();
-        $nowApp = DateTimeHelper::nowInApp();
+        $summary = $this->dashboardService->buildSummary($user);
 
-        return view('dashboard.index', [
+        return view('dashboard.index', array_merge($summary, [
             'user' => $user,
-            'setting' => $setting,
-            'todayFormatted' => $nowApp->format((string) config('workapp.formats.date', 'd/m/Y')),
-            'weekdayLabel' => ucfirst($nowApp->isoFormat('dddd')),
-            'lastLoginFormatted' => DateTimeHelper::formatDateTime($user?->last_login_at),
-        ]);
+            'projects' => $user->projects()->orderBy('name')->get(['id', 'name', 'color']),
+            'tags' => $user->tags()->orderBy('name')->get(['id', 'name', 'color']),
+            'statuses' => TaskStatus::cases(),
+            'priorities' => TaskPriority::cases(),
+        ]));
     }
 }
