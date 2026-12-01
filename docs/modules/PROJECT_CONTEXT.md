@@ -1,18 +1,19 @@
 # Module Context: PROJECT (Quản Lý Dự Án)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 2 cơ bản, Phase 4/7 mở rộng)
+- **Trạng thái**: `[x] Đã triển khai cơ bản` (Phase 2 — mở rộng Timeline/Calendar/Attachments/Notes ở Phase 4 & 7)
 - **Mục tiêu**: Tổ chức công việc theo dự án với trạng thái, tiến độ và các chế độ xem thống nhất.
-- **Phạm vi**: CRUD dự án (tên, mô tả, màu, icon, ngày bắt đầu/kết thúc, trạng thái, ghi chú, file đính kèm), xem List/Kanban/Timeline/Lịch/Tổng quan, lưu trữ & xóa mềm.
+- **Phạm vi đã triển khai**:
+  - CRUD dự án (tên, mô tả, màu đại diện, ngày bắt đầu/kết thúc, trạng thái, ghi chú), lọc theo trạng thái (`planning`, `in_progress`, `paused`, `completed`, `archived`).
+  - Chi tiết dự án với tabs: Danh sách công việc, Kanban, Thông tin & Chỉnh sửa.
+  - Lưu trữ & Xóa mềm + Khôi phục qua Thùng Rác.
 - **Business Rules**:
-  - Trạng thái: `planning`, `in_progress`, `paused`, `completed`, `archived`.
-  - Hoàn thành dự án **KHÔNG** tự động đánh dấu hoàn thành toàn bộ task bên trong.
-  - Lưu trữ hoặc xóa mềm dự án **KHÔNG** làm mất dữ liệu task liên kết (task giữ nguyên hoặc cho người dùng chọn xử lý rõ ràng).
-- **Data Model & Relationships**: `projects` hasMany `tasks`, `notes`, `task_attachments` (morphMany).
-- **Thành phần dự kiến**: `ProjectStatus` Enum, `ProjectController`, `ProjectService`, `ProjectPolicy`, `ProjectRequest`.
-- **Luồng Frontend**: Danh sách dự án ở Sidebar & trang `Quản Lý Dự Án | Work App`, chi tiết dự án có tab Tổng quan / Công việc / Kanban / Ghi chú / Tài liệu.
-- **Validation**: `name` required max 150, `color` hex hợp lệ, `target_end_date >= start_date`.
-- **Module phụ thuộc**: `TASK`, `ATTACHMENT`, `REPORT`.
-- **Edge cases**: Xóa mềm dự án đang có task chưa hoàn thành, dự án 0 task (tiến độ hiển thị 0% hoặc chưa có việc).
-- **Test cases**: CRUD dự án, hoàn thành dự án không đóng task, lưu trữ/xóa mềm không mất task, ownership check.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+  - Hoàn thành dự án KHÔNG tự động đánh dấu hoàn thành các task bên trong.
+  - Lưu trữ hoặc xóa mềm dự án KHÔNG làm mất dữ liệu các công việc liên kết.
+- **Files hiện có**:
+  - `app/Enums/ProjectStatus.php`, `app/Models/Project.php`, `app/Policies/ProjectPolicy.php`
+  - `app/Services/ProjectService.php`, `app/Http/Controllers/ProjectController.php`
+  - `app/Http/Requests/Projects/{StoreProjectRequest,UpdateProjectRequest}.php`
+  - `resources/views/projects/{index,show}.blade.php`
+- **Test cases đã pass**: `tests/Feature/Projects/ProjectTest.php` (2 tests).
+- **Chưa hoàn thành**: Tab Timeline, Lịch, Ghi chú dự án và File đính kèm (Phase 7).
 - **Known issues**: Chưa có.

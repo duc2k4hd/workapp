@@ -5,8 +5,13 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TagController;
+use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -27,6 +32,57 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+
+    Route::prefix('tasks')->name('tasks.')->group(function (): void {
+        Route::get('/', [TaskController::class, 'index'])->name('index');
+        Route::post('/', [TaskController::class, 'store'])->name('store');
+        Route::post('/bulk', [TaskController::class, 'bulk'])->name('bulk');
+        Route::patch('/reorder', [TaskController::class, 'reorder'])->name('reorder');
+        Route::post('/{taskId}/restore', [TaskController::class, 'restore'])->name('restore');
+
+        Route::get('/{task}', [TaskController::class, 'show'])->name('show');
+        Route::put('/{task}', [TaskController::class, 'update'])->name('update');
+        Route::delete('/{task}', [TaskController::class, 'destroy'])->name('destroy');
+        Route::post('/{task}/complete', [TaskController::class, 'complete'])->name('complete');
+        Route::post('/{task}/reopen', [TaskController::class, 'reopen'])->name('reopen');
+        Route::post('/{task}/duplicate', [TaskController::class, 'duplicate'])->name('duplicate');
+        Route::post('/{task}/archive', [TaskController::class, 'archive'])->name('archive');
+        Route::post('/{task}/unarchive', [TaskController::class, 'unarchive'])->name('unarchive');
+        Route::post('/{task}/pin', [TaskController::class, 'togglePin'])->name('pin');
+
+        Route::post('/{task}/checklists', [ChecklistController::class, 'store'])->name('checklists.store');
+        Route::patch('/{task}/checklists/reorder', [ChecklistController::class, 'reorder'])->name('checklists.reorder');
+    });
+
+    Route::prefix('checklists')->name('checklists.')->group(function (): void {
+        Route::put('/{checklist}', [ChecklistController::class, 'update'])->name('update');
+        Route::post('/{checklist}/toggle', [ChecklistController::class, 'toggle'])->name('toggle');
+        Route::delete('/{checklist}', [ChecklistController::class, 'destroy'])->name('destroy');
+        Route::post('/{checklist}/convert-subtask', [ChecklistController::class, 'convertToSubtask'])->name('convert-subtask');
+    });
+
+    Route::prefix('projects')->name('projects.')->group(function (): void {
+        Route::get('/', [ProjectController::class, 'index'])->name('index');
+        Route::post('/', [ProjectController::class, 'store'])->name('store');
+        Route::get('/{project}', [ProjectController::class, 'show'])->name('show');
+        Route::put('/{project}', [ProjectController::class, 'update'])->name('update');
+        Route::post('/{project}/archive', [ProjectController::class, 'archive'])->name('archive');
+        Route::delete('/{project}', [ProjectController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('tags')->name('tags.')->group(function (): void {
+        Route::post('/', [TagController::class, 'store'])->name('store');
+        Route::delete('/{tag}', [TagController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('trash')->name('trash.')->group(function (): void {
+        Route::get('/', [TrashController::class, 'index'])->name('index');
+        Route::post('/tasks/bulk-restore', [TrashController::class, 'bulkRestoreTasks'])->name('tasks.bulk-restore');
+        Route::post('/tasks/{taskId}/restore', [TrashController::class, 'restoreTask'])->name('tasks.restore');
+        Route::delete('/tasks/{taskId}', [TrashController::class, 'forceDeleteTask'])->name('tasks.force-delete');
+        Route::post('/projects/{projectId}/restore', [TrashController::class, 'restoreProject'])->name('projects.restore');
+        Route::delete('/projects/{projectId}', [TrashController::class, 'forceDeleteProject'])->name('projects.force-delete');
+    });
 
     Route::prefix('settings')->name('settings.')->group(function (): void {
         Route::get('/', [SettingsController::class, 'index'])->name('index');

@@ -3,6 +3,7 @@
     $setting = $user?->setting;
     $sidebarCollapsed = (bool) ($setting?->sidebar_collapsed ?? false);
     $densityMode = $setting?->density_mode ?? 'comfortable';
+    $currentScope = request()->query('scope', 'all');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -42,9 +43,9 @@
                 </x-icon-button>
             </div>
 
-            <nav class="flex-1 space-y-1 p-2" aria-label="Điều hướng chính">
+            <nav class="flex-1 space-y-0.5 overflow-y-auto p-2" aria-label="Điều hướng chính">
                 <p class="sidebar-section-title px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
-                    Không gian làm việc
+                    Công việc
                 </p>
 
                 <a href="{{ route('dashboard') }}"
@@ -53,20 +54,54 @@
                     <span class="sidebar-label truncate">Tổng Quan</span>
                 </a>
 
+                <a href="{{ route('tasks.index', ['scope' => 'today']) }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('tasks.*') && $currentScope === 'today' ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="sun" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Hôm Nay</span>
+                </a>
+
+                <a href="{{ route('tasks.index', ['scope' => 'inbox']) }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('tasks.*') && $currentScope === 'inbox' ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="inbox" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Inbox</span>
+                </a>
+
+                <a href="{{ route('tasks.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('tasks.*') && $currentScope === 'all' ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="check-square" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Tất Cả Công Việc</span>
+                </a>
+
+                <a href="{{ route('tasks.index', ['scope' => 'overdue']) }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('tasks.*') && $currentScope === 'overdue' ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="alert-circle" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Quá Hạn</span>
+                </a>
+
+                <p class="sidebar-section-title px-2.5 pt-4 pb-1 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
+                    Tổ chức
+                </p>
+
+                <a href="{{ route('projects.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('projects.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="folder" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Dự Án</span>
+                </a>
+
+                <a href="{{ route('trash.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('trash.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="trash-2" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Thùng Rác</span>
+                </a>
+
                 <p class="sidebar-section-title px-2.5 pt-4 pb-1 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
                     Hệ thống
                 </p>
 
                 <a href="{{ route('settings.index') }}"
-                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('settings.*') && request()->query('tab') !== 'security' ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('settings.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
                     <x-icon name="settings" class="h-4 w-4 shrink-0" />
                     <span class="sidebar-label truncate">Cài Đặt</span>
-                </a>
-
-                <a href="{{ route('settings.index', ['tab' => 'security']) }}"
-                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('settings.*') && request()->query('tab') === 'security' ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
-                    <x-icon name="shield" class="h-4 w-4 shrink-0" />
-                    <span class="sidebar-label truncate">Bảo Mật & Phiên</span>
                 </a>
             </nav>
 
@@ -75,7 +110,7 @@
                     <div class="flex items-center justify-between gap-2 rounded-[6px] px-2 py-1.5">
                         <a href="{{ route('settings.index', ['tab' => 'account']) }}" class="flex min-w-0 items-center gap-2">
                             @if ($user->avatarUrl())
-                                <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-7 w-7 shrink-0 rounded-full object-cover border border-[#E2E8F0]">
+                                <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-7 w-7 shrink-0 rounded-full border border-[#E2E8F0] object-cover">
                             @else
                                 <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-[11px] font-semibold text-white">
                                     {{ $user->initials() }}
@@ -114,9 +149,10 @@
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <span class="hidden text-[12.5px] text-[#64748B] sm:inline">
-                        {{ \App\Support\DateTimeHelper::nowInApp()->format(config('workapp.formats.date', 'd/m/Y')) }}
-                    </span>
+                    <x-button size="sm" data-open-overlay="app-quick-create-modal">
+                        <x-icon name="plus" class="h-4 w-4" />
+                        <span class="hidden sm:inline">Tạo công việc</span>
+                    </x-button>
 
                     @if ($user)
                         <div class="relative">
@@ -124,15 +160,15 @@
                                     data-dropdown-toggle="topbar-user-menu"
                                     aria-expanded="false"
                                     aria-label="Menu tài khoản"
-                                    class="flex h-9 items-center gap-2 rounded-[6px] border border-[#E2E8F0] bg-white px-2 text-[13px] hover:bg-[#F8FAFC] cursor-pointer">
+                                    class="flex h-8 items-center gap-2 rounded-[6px] border border-[#E2E8F0] bg-white px-2 text-[13px] hover:bg-[#F8FAFC] cursor-pointer">
                                 @if ($user->avatarUrl())
-                                    <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-6 w-6 rounded-full object-cover">
+                                    <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-5 w-5 rounded-full object-cover">
                                 @else
-                                    <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-[10.5px] font-semibold text-white">
+                                    <span class="flex h-5 w-5 items-center justify-center rounded-full bg-[#2563EB] text-[10px] font-semibold text-white">
                                         {{ $user->initials() }}
                                     </span>
                                 @endif
-                                <span class="hidden max-w-[140px] truncate font-medium text-[#0F172A] sm:inline">{{ $user->name }}</span>
+                                <span class="hidden max-w-[120px] truncate font-medium text-[#0F172A] sm:inline">{{ $user->name }}</span>
                             </button>
 
                             <div id="topbar-user-menu"
@@ -178,48 +214,66 @@
         </div>
     </div>
 
-    {{-- Mobile Bottom Navigation (Phase 1 active actions + Thêm Nữa sheet) --}}
+    {{-- Mobile Bottom Navigation --}}
     <nav class="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[#E2E8F0] bg-white pb-safe md:hidden"
          aria-label="Điều hướng di động">
-        <a href="{{ route('dashboard') }}"
-           class="flex min-h-[52px] min-w-[64px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium {{ request()->routeIs('dashboard') ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
-            <x-icon name="layout-dashboard" class="h-5 w-5" />
-            <span>Tổng Quan</span>
+        <a href="{{ route('tasks.index', ['scope' => 'today']) }}"
+           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('tasks.*') && $currentScope === 'today' ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
+            <x-icon name="sun" class="h-5 w-5" />
+            <span>Hôm Nay</span>
         </a>
 
-        <a href="{{ route('settings.index', ['tab' => 'work']) }}"
-           class="flex min-h-[52px] min-w-[64px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium {{ request()->routeIs('settings.*') && request()->query('tab') === 'work' ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
-            <x-icon name="sliders" class="h-5 w-5" />
+        <a href="{{ route('tasks.index') }}"
+           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('tasks.*') && $currentScope === 'all' ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
+            <x-icon name="check-square" class="h-5 w-5" />
             <span>Công Việc</span>
         </a>
 
-        <a href="{{ route('settings.index', ['tab' => 'account']) }}"
-           class="flex min-h-[52px] min-w-[64px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium {{ request()->routeIs('settings.*') && request()->query('tab') === 'account' ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
-            <x-icon name="user" class="h-5 w-5" />
-            <span>Hồ Sơ</span>
+        <button type="button"
+                data-open-overlay="app-quick-create-modal"
+                aria-label="Tạo công việc mới"
+                class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium text-[#2563EB] cursor-pointer">
+            <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#2563EB] text-white">
+                <x-icon name="plus" class="h-4 w-4" />
+            </span>
+            <span>Thêm</span>
+        </button>
+
+        <a href="{{ route('projects.index') }}"
+           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('projects.*') ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
+            <x-icon name="folder" class="h-5 w-5" />
+            <span>Dự Án</span>
         </a>
 
         <button type="button"
                 data-open-overlay="mobile-more-sheet"
-                class="flex min-h-[52px] min-w-[64px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-medium text-[#64748B] cursor-pointer">
+                class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium text-[#64748B] cursor-pointer">
             <x-icon name="more-horizontal" class="h-5 w-5" />
             <span>Thêm Nữa</span>
         </button>
     </nav>
 
-    <x-bottom-sheet id="mobile-more-sheet" title="Menu Hệ Thống">
+    <x-bottom-sheet id="mobile-more-sheet" title="Menu Chức Năng">
         <div class="space-y-1">
-            <a href="{{ route('settings.index', ['tab' => 'security']) }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
-                <x-icon name="shield" class="h-5 w-5 text-[#64748B]" />
-                <span>Đổi mật khẩu & Phiên đăng nhập</span>
+            <a href="{{ route('dashboard') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="layout-dashboard" class="h-5 w-5 text-[#64748B]" />
+                <span>Tổng Quan</span>
             </a>
-            <a href="{{ route('settings.index', ['tab' => 'notifications']) }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
-                <x-icon name="bell" class="h-5 w-5 text-[#64748B]" />
-                <span>Cài đặt thông báo</span>
+            <a href="{{ route('tasks.index', ['scope' => 'inbox']) }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="inbox" class="h-5 w-5 text-[#64748B]" />
+                <span>Inbox</span>
             </a>
-            <a href="{{ route('settings.index', ['tab' => 'appearance']) }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
-                <x-icon name="monitor" class="h-5 w-5 text-[#64748B]" />
-                <span>Giao diện & Hiển thị</span>
+            <a href="{{ route('tasks.index', ['scope' => 'overdue']) }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="alert-circle" class="h-5 w-5 text-[#DC2626]" />
+                <span>Công việc quá hạn</span>
+            </a>
+            <a href="{{ route('trash.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="trash-2" class="h-5 w-5 text-[#64748B]" />
+                <span>Thùng Rác</span>
+            </a>
+            <a href="{{ route('settings.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="settings" class="h-5 w-5 text-[#64748B]" />
+                <span>Cài Đặt Hệ Thống</span>
             </a>
             <form method="POST" action="{{ route('logout') }}" class="pt-2">
                 @csrf
@@ -230,6 +284,48 @@
             </form>
         </div>
     </x-bottom-sheet>
+
+    {{-- Quick Create Task Modal --}}
+    <x-modal id="app-quick-create-modal" title="Tạo công việc mới" maxWidth="max-w-lg">
+        <form method="POST" action="{{ route('tasks.store') }}" class="space-y-3.5">
+            @csrf
+
+            <x-input label="Tiêu đề công việc" name="title" type="text" required autofocus placeholder="Ví dụ: Hoàn thiện báo cáo tuần..." />
+
+            <div class="grid gap-3 sm:grid-cols-2">
+                <x-input label="Ngày dự kiến thực hiện"
+                         name="scheduled_date"
+                         type="date"
+                         :value="request()->query('scope') === 'today' ? \App\Support\DateTimeHelper::todayInApp() : ''" />
+
+                <x-select label="Mức độ ưu tiên" name="priority">
+                    @foreach (\App\Enums\TaskPriority::cases() as $priority)
+                        <option value="{{ $priority->value }}" @selected(($setting?->default_task_priority?->value ?? 'P3') === $priority->value)>
+                            {{ $priority->value }} — {{ $priority->label() }}
+                        </option>
+                    @endforeach
+                </x-select>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+                <x-select label="Dự án" name="project_id">
+                    <option value="">Không thuộc dự án (Inbox / Cá nhân)</option>
+                    @foreach ($shellProjects ?? [] as $proj)
+                        <option value="{{ $proj->id }}">{{ $proj->name }}</option>
+                    @endforeach
+                </x-select>
+
+                <x-input label="Hạn chót (Deadline)" name="deadline" type="datetime-local" />
+            </div>
+
+            <x-textarea label="Mô tả (tùy chọn)" name="description" rows="2" placeholder="Chi tiết thực hiện..." />
+
+            <div class="flex justify-end gap-2 pt-2">
+                <x-button variant="secondary" data-close-overlay="app-quick-create-modal">Hủy</x-button>
+                <x-button type="submit">Tạo công việc</x-button>
+            </div>
+        </form>
+    </x-modal>
 
     <x-confirm-dialog />
 

@@ -1,20 +1,18 @@
 # Module Context: CHECKLIST (Checklist & Subtask)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 2)
-- **Mục tiêu**: Chia nhỏ công việc thành checklist item (bước nhỏ nhẹ) hoặc subtask (công việc con độc lập).
-- **Phạm vi**: Thêm nhanh bằng Enter, check/bỏ check, kéo thả đổi thứ tự, sửa inline, xóa, ẩn item đã xong, tiến độ `X/Y`, chuyển checklist item thành subtask, quản lý subtask.
+- **Trạng thái**: `[x] Đã triển khai và kiểm thử thành công` (Phase 2)
+- **Mục tiêu**: Chia nhỏ công việc thành checklist item hoặc subtask độc lập.
+- **Phạm vi đã triển khai**:
+  - Checklist: thêm nhanh bằng Enter, toggle hoàn thành, sửa nội dung, xóa, sắp xếp lại thứ tự, ẩn mục đã hoàn thành, hiển thị tiến độ `X/Y`, chuyển checklist item thành subtask (`convertToSubtask`).
+  - Subtask: tạo subtask từ Detail Drawer, xem & mở subtask, chống vòng lặp `parent_id` (`Task::wouldCreateCycle()`).
 - **Business Rules**:
   - Checklist item không tự động ghi đè trạng thái task cha.
-  - Khi hoàn thành tất cả item/subtask: gợi ý hoàn thành cha (auto-complete mặc định TẮT).
-  - Khi hoàn thành task cha mà còn item/subtask chưa xong: cảnh báo & cho chọn rõ ràng, không âm thầm đóng toàn bộ con.
-  - Mở lại task cha không reset checklist đã hoàn thành.
-  - Ngăn vòng lặp `parent_id` cho subtask.
-- **Data Model & Relationships**: `task_checklists` (`belongsTo Task`) và `tasks.parent_id` (`belongsTo/hasMany Task`).
-- **Thành phần dự kiến**: `TaskChecklistController`, `ChecklistService`, `SubtaskController`.
-- **Luồng Frontend**: Danh sách checklist trong Detail Drawer, Enter thêm dòng mới, kéo thả sắp xếp + nút lên/xuống cho mobile/keyboard.
-- **Validation**: `content` required max 500, `sort_order` integer, kiểm tra cycle `parent_id` trong `TaskService`.
-- **Module phụ thuộc**: `TASK_CONTEXT`.
-- **Edge cases**: Tạo vòng lặp A -> B -> A, xóa checklist đang sửa, task cha có cả subtask lẫn checklist.
-- **Test cases**: Thêm/sửa/xóa/reorder checklist, convert thành subtask, cảnh báo hoàn thành cha, mở lại cha giữ nguyên checklist, chống vòng lặp subtask.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+  - Khi hoàn thành tất cả checklist: gợi ý hoàn thành cha (tự động hoàn thành chỉ chạy khi `user_settings.auto_complete_parent = true`, mặc định `false`).
+  - Khi hoàn thành task cha mà còn checklist hoặc subtask chưa xong: trả `409 requires_confirmation` để hỏi xác nhận rõ ràng, không âm thầm đóng toàn bộ con.
+  - Mở lại task cha không reset các checklist đã hoàn thành.
+- **Files hiện có**:
+  - `app/Models/TaskChecklist.php`
+  - `app/Services/ChecklistService.php`
+  - `app/Http/Controllers/ChecklistController.php`
+- **Test cases đã pass**: `tests/Feature/Tasks/ChecklistTest.php` (2 tests) + các test parent/subtask trong `TaskManagementTest.php`.
 - **Known issues**: Chưa có.

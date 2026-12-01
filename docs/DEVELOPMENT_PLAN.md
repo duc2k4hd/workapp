@@ -18,13 +18,13 @@
 - **Test**: `SupportHelpersTest`, `AuthenticationTest`, `SettingsTest`, `CreateAdminCommandTest`, `ExampleTest` (21/21 pass).
 
 ## Phase 2 — Core Task Management
-- [ ] Enums (`TaskStatus`, `TaskPriority`, `ProjectStatus`) & Migrations (`projects`, `tags`, `tasks`, `task_checklists`, `task_tags`, `task_activities`).
-- [ ] Task CRUD, Quick Create, Inbox, Soft Delete & Restore, Pin, Sort order, Bulk Actions.
-- [ ] Checklist & Subtask (chống vòng lặp, cảnh báo hoàn thành cha).
-- [ ] Projects & Tags cơ bản.
-- [ ] Chế độ xem List, Kanban, Compact + Bộ lọc & Detail Drawer bên phải.
+- [x] Enums (`ProjectStatus`) & Migrations (`projects`, `tags`, `tasks`, `task_checklists`, `task_tags`, `task_activities`).
+- [x] Task CRUD, Quick Create, Inbox, Soft Delete & Restore, Duplicate, Pin, Sort order, Archive, Bulk Actions, Conflict check.
+- [x] Checklist & Subtask (Enter add, toggle, convert to subtask, chống vòng lặp, cảnh báo hoàn thành cha).
+- [x] Projects & Tags CRUD + Trash (`TrashController`).
+- [x] Chế độ xem List, Kanban, Compact + Bộ lọc, Nhóm & Right Detail Drawer (desktop) / Full-screen Drawer (mobile).
 - **Dependency**: Phase 1.
-- **Test**: Task tests, Checklist/Subtask tests, Project/Tag tests.
+- **Test**: `TaskManagementTest`, `ChecklistTest`, `ProjectTest` (31/31 tests toàn suite pass).
 
 ## Phase 3 — Daily Planning
 - [ ] Migrations (`daily_plans`, `daily_plan_tasks`).

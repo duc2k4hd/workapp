@@ -1,18 +1,25 @@
 # Module Context: TASK (Quản Lý Công Việc & Inbox)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 2)
-- **Mục tiêu**: Là trung tâm dữ liệu công việc duy nhất (`tasks`); mọi module khác (Daily/Weekly/Monthly/Calendar/Project/Goal) đều tham chiếu về cùng `task_id`.
-- **Phạm vi**: Tạo nhanh/chi tiết, sửa, xóa mềm, khôi phục, nhân bản, check hoàn thành/mở lại, ghim, sắp xếp, kéo thả, chuyển ngày, Inbox (`scheduled_date IS NULL`), gắn project/goal/tags, deadline, ưu tiên (`P1`–`P4`), trạng thái (`pending`, `in_progress`, `completed`, `on_hold`, `cancelled`), bulk actions, lưu trữ, lịch sử (`task_activities`), chế độ xem List/Kanban/Compact.
+- **Trạng thái**: `[x] Đã triển khai và kiểm thử thành công` (Phase 2)
+- **Mục tiêu**: Trung tâm dữ liệu công việc duy nhất (`tasks`); mọi module khác tham chiếu cùng `task_id`.
+- **Phạm vi đã triển khai**:
+  - Tạo nhanh & tạo chi tiết, sửa, xóa mềm, khôi phục, nhân bản, hoàn thành/mở lại, ghim, lưu trữ/bỏ lưu trữ, sắp xếp (reorder + drag & drop), chuyển ngày, Inbox (`scheduled_date IS NULL`), gắn dự án & tags, deadline, ưu tiên (`P1`–`P4`), trạng thái (`pending`, `in_progress`, `completed`, `on_hold`, `cancelled`), thao tác hàng loạt (`bulk`), lịch sử (`task_activities`).
+  - Chế độ xem: List View, Compact View, Kanban View (kéo thả + dropdown đổi trạng thái cho mobile/keyboard), nhóm theo ngày/trạng thái/ưu tiên/dự án, bộ lọc nhiều tiêu chí.
+  - Right Detail Drawer (desktop) / Full-screen Drawer (mobile), optimistic UI check + Undo toast + kiểm tra xung đột cập nhật (`expected_updated_at`).
 - **Business Rules**:
   - `scheduled_date` (`DATE`) độc lập với `deadline` (`DATETIME`). Đổi `scheduled_date` không tự đổi `deadline`.
-  - Quá hạn là trạng thái suy ra động, không lưu cứng làm trạng thái chính.
-  - Xóa mềm giữ tối thiểu 30 ngày, không xóa ngay attachments vật lý.
-- **Data Model & Relationships**: `tasks` (belongsTo `User`, `Project`, `Goal`, `RecurringRule`, parent `Task`; hasMany `Task` subtasks, `TaskChecklist`, `TaskAttachment`, `TaskActivity`, `TaskRollover`, `TimeEntry`; belongsToMany `Tag`).
-- **Thành phần dự kiến**: `TaskStatus` & `TaskPriority` Enums, `TaskController`, `TaskService`, `TaskPolicy`, `StoreTaskRequest`, `UpdateTaskRequest`, `TaskObserver`/`TaskActivityListener`.
-- **Luồng Frontend**: List/Kanban/Compact view; click row mở Right Detail Drawer (desktop) hoặc Full-screen Dialog (mobile); optimistic UI check hoàn thành + Undo toast.
-- **Validation**: `title` required, `status` in Enum, `priority` in Enum, `scheduled_date` format date, `scheduled_end_time >= scheduled_start_time`, `parent_id` không tạo vòng lặp.
-- **Module phụ thuộc**: `PROJECT`, `GOAL`, `CHECKLIST`, `DAILY_PLAN`, `ATTACHMENT`.
-- **Edge cases**: Chỉnh sửa đồng thời từ 2 tab/thiết bị (optimistic locking/updated_at check), bulk update, task không có ngày ở Inbox.
-- **Test cases**: CRUD, soft delete & restore, đổi ngày không đổi deadline, hoàn thành/mở lại, bulk actions, ownership check.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+  - Quá hạn là trạng thái suy ra động (`Task::isOverdue()`, `scopeOverdue()`).
+  - Xóa mềm giữ tối thiểu theo `trash_retention_days` (mặc định 30 ngày).
+- **Data Model & Relationships**: `tasks`, `tags`, `task_tags`, `task_activities`.
+- **Files hiện có**:
+  - `app/Enums/{TaskStatus,TaskPriority}.php`
+  - `app/Models/{Task,Tag,TaskActivity}.php`
+  - `app/Policies/{TaskPolicy,TagPolicy}.php`
+  - `app/Services/{TaskService,ActivityLogService}.php`
+  - `app/Exceptions/TaskConflictException.php`
+  - `app/Http/Controllers/{TaskController,TagController}.php`
+  - `app/Http/Requests/Tasks/{StoreTaskRequest,UpdateTaskRequest,BulkTaskRequest}.php`, `app/Http/Requests/Tags/StoreTagRequest.php`
+  - `resources/views/components/task-row.blade.php`, `resources/views/tasks/{index,_detail-drawer}.blade.php`
+- **Test cases đã pass**: `tests/Feature/Tasks/TaskManagementTest.php` (6 tests).
+- **Chưa hoàn thành**: Liên kết với Kế hoạch ngày/tuần/tháng (Phase 3–4), Rollover & Recurring (Phase 5), Attachments & Time Tracking (Phase 7).
 - **Known issues**: Chưa có.

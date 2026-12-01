@@ -1,9 +1,16 @@
 const WorkApp = {
+    currentTask: null,
+    hideCompletedChecklists: false,
+
     init() {
         this.bindSidebarToggle();
         this.bindDropdowns();
         this.bindOverlays();
         this.bindConfirmForms();
+        this.bindTaskRowInteractions();
+        this.bindBulkActions();
+        this.bindKanbanInteractions();
+        this.bindDrawerInteractions();
         this.autoDismissFlashToasts();
     },
 
@@ -12,7 +19,29 @@ const WorkApp = {
         return meta ? meta.getAttribute('content') : '';
     },
 
-    toast(message, type = 'success') {
+    async apiFetch(url, options = {}) {
+        const headers = {
+            Accept: 'application/json',
+            'X-CSRF-TOKEN': this.csrfToken(),
+            ...(options.headers || {}),
+        };
+
+        if (options.body && !(options.body instanceof FormData)) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        const response = await fetch(url, { ...options, headers });
+        let data = {};
+        try {
+            data = await response.json();
+        } catch {
+            data = {};
+        }
+
+        return { ok: response.ok, status: response.status, data };
+    },
+
+    toast(message, type = 'success', undoCallback = null) {
         const container = document.getElementById('app-toast-container');
         if (!container || !message) {
             return;
@@ -43,22 +72,78 @@ const WorkApp = {
         text.className = 'flex-1 leading-snug';
         text.textContent = message;
 
+        el.appendChild(indicator);
+        el.appendChild(text);
+
+        if (typeof undoCallback === 'function') {
+            const undoBtn = document.createElement('button');
+            undoBtn.type = 'button';
+            undoBtn.className = 'rounded px-1.5 py-0.5 text-[12px] font-semibold text-[#2563EB] hover:bg-blue-50 cursor-pointer';
+            undoBtn.textContent = 'Hoàn tác';
+            undoBtn.addEventListener('click', () => {
+                undoCallback();
+                el.remove();
+            });
+            el.appendChild(undoBtn);
+        }
+
         const closeBtn = document.createElement('button');
         closeBtn.type = 'button';
-        closeBtn.className = 'ml-1 rounded p-0.5 text-slate-400 hover:text-slate-700';
+        closeBtn.className = 'ml-1 rounded p-0.5 text-slate-400 hover:text-slate-700 cursor-pointer';
         closeBtn.setAttribute('aria-label', 'Đóng thông báo');
         closeBtn.textContent = '×';
         closeBtn.addEventListener('click', () => el.remove());
 
-        el.appendChild(indicator);
-        el.appendChild(text);
         el.appendChild(closeBtn);
         container.appendChild(el);
 
         window.setTimeout(() => {
             el.style.opacity = '0';
             window.setTimeout(() => el.remove(), 200);
-        }, 4000);
+        }, 5000);
+    },
+
+    showConfirm(title, message) {
+        return new Promise((resolve) => {
+            const dialog = document.getElementById('app-confirm-dialog');
+            const titleEl = document.getElementById('app-confirm-title');
+            const messageEl = document.getElementById('app-confirm-message');
+            const acceptBtn = document.getElementById('app-confirm-accept');
+            if (!dialog || !acceptBtn) {
+                resolve(false);
+                return;
+            }
+
+            if (titleEl) {
+                titleEl.textContent = title;
+            }
+            if (messageEl) {
+                messageEl.textContent = message;
+            }
+            dialog.classList.remove('hidden');
+
+            const cleanup = () => {
+                acceptBtn.removeEventListener('click', onAccept);
+                dialog.removeEventListener('click', onCancel);
+            };
+
+            const onAccept = () => {
+                cleanup();
+                dialog.classList.add('hidden');
+                resolve(true);
+            };
+
+            const onCancel = (e) => {
+                if (e.target.closest('[data-close-overlay="app-confirm-dialog"]') || e.target === dialog) {
+                    cleanup();
+                    dialog.classList.add('hidden');
+                    resolve(false);
+                }
+            };
+
+            acceptBtn.addEventListener('click', onAccept);
+            dialog.addEventListener('click', onCancel);
+        });
     },
 
     bindSidebarToggle() {
@@ -77,13 +162,8 @@ const WorkApp = {
             }
 
             try {
-                await fetch(endpoint, {
+                await this.apiFetch(endpoint, {
                     method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Accept: 'application/json',
-                        'X-CSRF-TOKEN': this.csrfToken(),
-                    },
                     body: JSON.stringify({ collapsed }),
                 });
             } catch {
@@ -171,39 +251,651 @@ const WorkApp = {
     },
 
     bindConfirmForms() {
-        const dialog = document.getElementById('app-confirm-dialog');
-        const titleEl = document.getElementById('app-confirm-title');
-        const messageEl = document.getElementById('app-confirm-message');
-        const acceptBtn = document.getElementById('app-confirm-accept');
-        if (!dialog || !acceptBtn) {
-            return;
-        }
-
-        let pendingForm = null;
-
-        document.addEventListener('submit', (event) => {
+        document.addEventListener('submit', async (event) => {
             const form = event.target.closest('form[data-confirm]');
             if (!form || form.dataset.confirmed === 'true') {
                 return;
             }
 
             event.preventDefault();
-            pendingForm = form;
-            if (titleEl) {
-                titleEl.textContent = form.dataset.confirmTitle || 'Xác nhận thao tác';
+            const ok = await this.showConfirm(
+                form.dataset.confirmTitle || 'Xác nhận thao tác',
+                form.dataset.confirm || 'Bạn có chắc chắn muốn thực hiện thao tác này?'
+            );
+            if (ok) {
+                form.dataset.confirmed = 'true';
+                form.requestSubmit();
             }
-            if (messageEl) {
-                messageEl.textContent = form.dataset.confirm || 'Bạn có chắc chắn muốn thực hiện thao tác này?';
+        });
+    },
+
+    applyRowCompletedState(taskId, isCompleted) {
+        const row = document.querySelector(`[data-task-row="${taskId}"]`);
+        if (!row) {
+            return;
+        }
+        const btn = row.querySelector(`[data-task-toggle="${taskId}"]`);
+        const title = row.querySelector('[data-task-title]');
+        if (btn) {
+            btn.dataset.completed = isCompleted ? '1' : '0';
+            btn.className = `flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                isCompleted
+                    ? 'border-[#16A34A] bg-[#16A34A] text-white'
+                    : 'border-[#CBD5E1] bg-white text-transparent hover:border-[#2563EB]'
+            }`;
+        }
+        if (title) {
+            title.classList.toggle('line-through', isCompleted);
+            title.classList.toggle('text-[#64748B]', isCompleted);
+            title.classList.toggle('text-[#0F172A]', !isCompleted);
+        }
+    },
+
+    async toggleTaskComplete(taskId, currentlyCompleted, confirmChildren = false) {
+        const nextCompleted = !currentlyCompleted;
+        this.applyRowCompletedState(taskId, nextCompleted);
+
+        const endpoint = nextCompleted
+            ? `/tasks/${taskId}/complete`
+            : `/tasks/${taskId}/reopen`;
+
+        try {
+            const res = await this.apiFetch(endpoint, {
+                method: 'POST',
+                body: JSON.stringify({ confirm_incomplete_children: confirmChildren }),
+            });
+
+            if (res.status === 409 && res.data.requires_confirmation) {
+                this.applyRowCompletedState(taskId, currentlyCompleted);
+                const confirmed = await this.showConfirm(
+                    'Còn mục chưa hoàn thành',
+                    res.data.message || 'Công việc này vẫn còn mục con chưa xong. Bạn vẫn muốn hoàn thành?'
+                );
+                if (confirmed) {
+                    return this.toggleTaskComplete(taskId, currentlyCompleted, true);
+                }
+                return false;
             }
-            dialog.classList.remove('hidden');
+
+            if (!res.ok) {
+                this.applyRowCompletedState(taskId, currentlyCompleted);
+                this.toast(res.data.message || 'Không thể cập nhật trạng thái công việc.', 'error');
+                return false;
+            }
+
+            if (nextCompleted) {
+                this.toast('Đã hoàn thành công việc.', 'success', () => {
+                    this.toggleTaskComplete(taskId, true);
+                });
+            } else {
+                this.toast('Đã mở lại công việc.', 'info');
+            }
+
+            if (this.currentTask && this.currentTask.id === Number(taskId) && res.data.task) {
+                this.renderDrawerTask(res.data.task);
+            }
+
+            return true;
+        } catch {
+            this.applyRowCompletedState(taskId, currentlyCompleted);
+            this.toast('Mất kết nối mạng, đã khôi phục trạng thái.', 'error');
+            return false;
+        }
+    },
+
+    bindTaskRowInteractions() {
+        document.addEventListener('click', (event) => {
+            const toggleBtn = event.target.closest('[data-task-toggle]');
+            if (toggleBtn) {
+                const taskId = toggleBtn.getAttribute('data-task-toggle');
+                const isCompleted = toggleBtn.dataset.completed === '1';
+                this.toggleTaskComplete(taskId, isCompleted);
+                return;
+            }
+
+            const openTrigger = event.target.closest('[data-open-task]');
+            if (openTrigger) {
+                const taskId = openTrigger.getAttribute('data-open-task');
+                if (taskId) {
+                    this.openTaskDrawer(taskId);
+                }
+            }
         });
 
-        acceptBtn.addEventListener('click', () => {
-            dialog.classList.add('hidden');
-            if (pendingForm) {
-                pendingForm.dataset.confirmed = 'true';
-                pendingForm.requestSubmit();
-                pendingForm = null;
+        // Kéo thả sắp xếp thứ tự trong List View
+        let draggedRow = null;
+        document.addEventListener('dragstart', (event) => {
+            const row = event.target.closest('[data-task-row]');
+            if (row) {
+                draggedRow = row;
+                row.classList.add('opacity-50');
+            }
+        });
+
+        document.addEventListener('dragend', (event) => {
+            const row = event.target.closest('[data-task-row]');
+            if (row) {
+                row.classList.remove('opacity-50');
+                draggedRow = null;
+            }
+        });
+
+        document.addEventListener('dragover', (event) => {
+            const targetRow = event.target.closest('[data-task-row]');
+            if (draggedRow && targetRow && draggedRow !== targetRow && draggedRow.parentElement === targetRow.parentElement) {
+                event.preventDefault();
+                const rect = targetRow.getBoundingClientRect();
+                const after = event.clientY > rect.top + rect.height / 2;
+                targetRow.parentElement.insertBefore(draggedRow, after ? targetRow.nextSibling : targetRow);
+            }
+        });
+
+        document.addEventListener('drop', async (event) => {
+            const targetRow = event.target.closest('[data-task-row]');
+            if (draggedRow && targetRow && draggedRow.parentElement === targetRow.parentElement) {
+                const list = draggedRow.parentElement;
+                const taskIds = Array.from(list.querySelectorAll('[data-task-row]')).map((el) => Number(el.dataset.taskRow));
+                await this.apiFetch('/tasks/reorder', {
+                    method: 'PATCH',
+                    body: JSON.stringify({ task_ids: taskIds }),
+                });
+            }
+        });
+    },
+
+    bindBulkActions() {
+        const bar = document.getElementById('bulk-actions-bar');
+        const hiddenIds = document.getElementById('bulk-hidden-ids');
+        const countEl = document.getElementById('bulk-selected-count');
+        const actionSelect = document.getElementById('bulk-action-select');
+        const dateInput = document.getElementById('bulk-scheduled-date');
+        const prioritySelect = document.getElementById('bulk-priority');
+        const projectSelect = document.getElementById('bulk-project-id');
+
+        if (!bar || !hiddenIds || !countEl) {
+            return;
+        }
+
+        const refreshBar = () => {
+            const checked = Array.from(document.querySelectorAll('[data-bulk-checkbox]:checked'));
+            countEl.textContent = String(checked.length);
+            hiddenIds.innerHTML = '';
+            checked.forEach((cb) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'task_ids[]';
+                input.value = cb.value;
+                hiddenIds.appendChild(input);
+            });
+            bar.classList.toggle('hidden', checked.length === 0);
+            bar.classList.toggle('flex', checked.length > 0);
+        };
+
+        document.addEventListener('change', (event) => {
+            if (event.target.matches('[data-bulk-checkbox]')) {
+                refreshBar();
+            }
+        });
+
+        if (actionSelect) {
+            actionSelect.addEventListener('change', () => {
+                const val = actionSelect.value;
+                dateInput?.classList.toggle('hidden', val !== 'move_date');
+                prioritySelect?.classList.toggle('hidden', val !== 'set_priority');
+                projectSelect?.classList.toggle('hidden', val !== 'move_project');
+            });
+        }
+    },
+
+    bindKanbanInteractions() {
+        document.addEventListener('change', async (event) => {
+            const select = event.target.closest('[data-kanban-status-select]');
+            if (!select) {
+                return;
+            }
+            const taskId = select.getAttribute('data-kanban-status-select');
+            const newStatus = select.value;
+            const res = await this.apiFetch(`/tasks/${taskId}`, {
+                method: 'PUT',
+                body: JSON.stringify({ status: newStatus }),
+            });
+            if (res.ok) {
+                window.location.reload();
+            } else {
+                this.toast(res.data.message || 'Không thể chuyển trạng thái.', 'error');
+            }
+        });
+
+        let draggedCard = null;
+        document.addEventListener('dragstart', (event) => {
+            const card = event.target.closest('[data-kanban-card]');
+            if (card) {
+                draggedCard = card;
+            }
+        });
+
+        document.addEventListener('dragover', (event) => {
+            if (draggedCard && event.target.closest('[data-kanban-column]')) {
+                event.preventDefault();
+            }
+        });
+
+        document.addEventListener('drop', async (event) => {
+            const column = event.target.closest('[data-kanban-column]');
+            if (draggedCard && column) {
+                event.preventDefault();
+                const taskId = draggedCard.getAttribute('data-kanban-card');
+                const newStatus = column.getAttribute('data-kanban-column');
+                const res = await this.apiFetch(`/tasks/${taskId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ status: newStatus }),
+                });
+                draggedCard = null;
+                if (res.ok) {
+                    window.location.reload();
+                } else {
+                    this.toast(res.data.message || 'Không thể cập nhật trạng thái.', 'error');
+                }
+            }
+        });
+    },
+
+    async openTaskDrawer(taskId) {
+        const drawer = document.getElementById('app-task-drawer');
+        const loading = document.getElementById('drawer-loading');
+        const content = document.getElementById('drawer-content');
+        if (!drawer || !loading || !content) {
+            return;
+        }
+
+        drawer.classList.remove('hidden');
+        loading.classList.remove('hidden');
+        content.classList.add('hidden');
+
+        try {
+            const res = await this.apiFetch(`/tasks/${taskId}`);
+            if (!res.ok || !res.data.task) {
+                this.toast('Không thể tải chi tiết công việc.', 'error');
+                drawer.classList.add('hidden');
+                return;
+            }
+            this.renderDrawerTask(res.data.task);
+            loading.classList.add('hidden');
+            content.classList.remove('hidden');
+        } catch {
+            this.toast('Lỗi kết nối khi tải chi tiết công việc.', 'error');
+            drawer.classList.add('hidden');
+        }
+    },
+
+    renderDrawerTask(task) {
+        this.currentTask = task;
+
+        document.getElementById('drawer-task-id').value = task.id;
+        document.getElementById('drawer-expected-updated-at').value = task.updated_at || '';
+        document.getElementById('drawer-title').value = task.title || '';
+        document.getElementById('drawer-status').value = task.status || 'pending';
+        document.getElementById('drawer-priority').value = task.priority || 'P3';
+        document.getElementById('drawer-scheduled-date').value = task.scheduled_date || '';
+        document.getElementById('drawer-deadline').value = task.deadline_input || '';
+        document.getElementById('drawer-project-id').value = task.project_id ? String(task.project_id) : '';
+        document.getElementById('drawer-estimated-minutes').value = task.estimated_minutes ? String(task.estimated_minutes) : '';
+        document.getElementById('drawer-description').value = task.description || '';
+        document.getElementById('drawer-note').value = task.note || '';
+        document.getElementById('drawer-auto-rollover').checked = Boolean(task.auto_rollover);
+
+        const overdueBadge = document.getElementById('drawer-overdue-badge');
+        if (overdueBadge) {
+            overdueBadge.classList.toggle('hidden', !task.is_overdue);
+        }
+
+        const completeLabel = document.getElementById('drawer-complete-label');
+        if (completeLabel) {
+            completeLabel.textContent = task.status === 'completed' ? 'Mở lại' : 'Hoàn thành';
+        }
+
+        const pinBtn = document.getElementById('drawer-pin-btn');
+        if (pinBtn) {
+            pinBtn.classList.toggle('text-[#D97706]', Boolean(task.is_pinned));
+        }
+
+        const meta = document.getElementById('drawer-rollover-meta');
+        if (meta) {
+            meta.textContent = task.rollover_count > 0 ? `Đã chuyển ${task.rollover_count} lần` : '';
+        }
+
+        const selectedTagIds = new Set((task.tags || []).map((t) => Number(t.id)));
+        document.querySelectorAll('.drawer-tag-checkbox').forEach((cb) => {
+            cb.checked = selectedTagIds.has(Number(cb.value));
+        });
+
+        this.renderDrawerChecklists(task.checklists || []);
+        this.renderDrawerSubtasks(task.subtasks || []);
+        this.renderDrawerActivities(task.activities || []);
+    },
+
+    renderDrawerChecklists(items) {
+        const listEl = document.getElementById('drawer-checklist-items');
+        const progressEl = document.getElementById('drawer-checklist-progress');
+        if (!listEl) {
+            return;
+        }
+
+        const doneCount = items.filter((i) => i.is_completed).length;
+        if (progressEl) {
+            progressEl.textContent = items.length > 0 ? `(${doneCount}/${items.length})` : '';
+        }
+
+        listEl.innerHTML = '';
+        items.forEach((item) => {
+            if (this.hideCompletedChecklists && item.is_completed) {
+                return;
+            }
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[13px]';
+
+            const left = document.createElement('label');
+            left.className = 'flex min-w-0 flex-1 cursor-pointer items-center gap-2';
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = Boolean(item.is_completed);
+            cb.className = 'h-4 w-4 shrink-0 rounded border-[#CBD5E1] text-[#2563EB]';
+            cb.addEventListener('change', async () => {
+                const res = await this.apiFetch(`/checklists/${item.id}/toggle`, { method: 'POST' });
+                if (res.ok && res.data.item) {
+                    item.is_completed = res.data.item.is_completed;
+                    this.renderDrawerChecklists(this.currentTask.checklists);
+                    if (res.data.suggest_complete_parent) {
+                        const finishParent = await this.showConfirm(
+                            'Hoàn thành công việc cha?',
+                            'Tất cả các mục checklist đã xong. Bạn có muốn đánh dấu hoàn thành công việc cha không?'
+                        );
+                        if (finishParent) {
+                            await this.toggleTaskComplete(this.currentTask.id, false, true);
+                        }
+                    } else if (res.data.auto_completed_parent) {
+                        this.applyRowCompletedState(this.currentTask.id, true);
+                        this.openTaskDrawer(this.currentTask.id);
+                    }
+                }
+            });
+
+            const span = document.createElement('span');
+            span.className = `truncate ${item.is_completed ? 'line-through text-[#64748B]' : 'text-[#0F172A]'}`;
+            span.textContent = item.content;
+
+            left.appendChild(cb);
+            left.appendChild(span);
+
+            const actions = document.createElement('div');
+            actions.className = 'flex shrink-0 items-center gap-1';
+
+            const convertBtn = document.createElement('button');
+            convertBtn.type = 'button';
+            convertBtn.className = 'rounded px-1.5 py-0.5 text-[11px] text-[#64748B] hover:bg-white hover:text-[#2563EB] cursor-pointer';
+            convertBtn.textContent = 'Thành con';
+            convertBtn.addEventListener('click', async () => {
+                const res = await this.apiFetch(`/checklists/${item.id}/convert-subtask`, { method: 'POST' });
+                if (res.ok) {
+                    this.toast('Đã chuyển thành công việc con.');
+                    this.openTaskDrawer(this.currentTask.id);
+                }
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'rounded px-1.5 py-0.5 text-[12px] text-[#94A3B8] hover:text-[#DC2626] cursor-pointer';
+            delBtn.textContent = '×';
+            delBtn.setAttribute('aria-label', 'Xóa mục');
+            delBtn.addEventListener('click', async () => {
+                const res = await this.apiFetch(`/checklists/${item.id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    this.currentTask.checklists = this.currentTask.checklists.filter((c) => c.id !== item.id);
+                    this.renderDrawerChecklists(this.currentTask.checklists);
+                }
+            });
+
+            actions.appendChild(convertBtn);
+            actions.appendChild(delBtn);
+
+            row.appendChild(left);
+            row.appendChild(actions);
+            listEl.appendChild(row);
+        });
+    },
+
+    renderDrawerSubtasks(subtasks) {
+        const listEl = document.getElementById('drawer-subtasks-list');
+        if (!listEl) {
+            return;
+        }
+
+        listEl.innerHTML = '';
+        if (subtasks.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'text-[12.5px] text-[#64748B]';
+            empty.textContent = 'Chưa có công việc con.';
+            listEl.appendChild(empty);
+            return;
+        }
+
+        subtasks.forEach((sub) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'flex w-full items-center justify-between rounded-[5px] border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-left text-[13px] hover:bg-[#F8FAFC] cursor-pointer';
+            btn.addEventListener('click', () => this.openTaskDrawer(sub.id));
+
+            const title = document.createElement('span');
+            title.className = `truncate ${sub.status === 'completed' ? 'line-through text-[#64748B]' : 'text-[#0F172A]'}`;
+            title.textContent = sub.title;
+
+            const badge = document.createElement('span');
+            badge.className = 'ml-2 shrink-0 text-[11px] text-[#64748B]';
+            badge.textContent = sub.status_label;
+
+            btn.appendChild(title);
+            btn.appendChild(badge);
+            listEl.appendChild(btn);
+        });
+    },
+
+    renderDrawerActivities(activities) {
+        const listEl = document.getElementById('drawer-activities-list');
+        if (!listEl) {
+            return;
+        }
+        listEl.innerHTML = '';
+
+        const labels = {
+            'task.created': 'Tạo công việc',
+            'task.updated': 'Cập nhật thông tin',
+            'task.completed': 'Đánh dấu hoàn thành',
+            'task.reopened': 'Mở lại công việc',
+            'task.duplicated': 'Nhân bản công việc',
+            'task.deleted': 'Chuyển vào thùng rác',
+            'task.restored': 'Khôi phục từ thùng rác',
+        };
+
+        if (activities.length === 0) {
+            listEl.textContent = 'Chưa có lịch sử ghi nhận.';
+            return;
+        }
+
+        activities.forEach((act) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2';
+            const left = document.createElement('span');
+            left.textContent = labels[act.action] || act.action;
+            const right = document.createElement('span');
+            right.textContent = act.created_at_formatted || '';
+            row.appendChild(left);
+            row.appendChild(right);
+            listEl.appendChild(row);
+        });
+    },
+
+    bindDrawerInteractions() {
+        const form = document.getElementById('drawer-task-form');
+        if (form) {
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                if (!this.currentTask) {
+                    return;
+                }
+
+                const tagIds = Array.from(document.querySelectorAll('.drawer-tag-checkbox:checked')).map((el) => Number(el.value));
+                const payload = {
+                    title: document.getElementById('drawer-title').value,
+                    status: document.getElementById('drawer-status').value,
+                    priority: document.getElementById('drawer-priority').value,
+                    scheduled_date: document.getElementById('drawer-scheduled-date').value || null,
+                    deadline: document.getElementById('drawer-deadline').value || null,
+                    project_id: document.getElementById('drawer-project-id').value || null,
+                    estimated_minutes: document.getElementById('drawer-estimated-minutes').value || null,
+                    description: document.getElementById('drawer-description').value || null,
+                    note: document.getElementById('drawer-note').value || null,
+                    auto_rollover: document.getElementById('drawer-auto-rollover').checked,
+                    tag_ids: tagIds,
+                    expected_updated_at: document.getElementById('drawer-expected-updated-at').value || null,
+                };
+
+                const res = await this.apiFetch(`/tasks/${this.currentTask.id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payload),
+                });
+
+                if (res.status === 409) {
+                    this.toast(res.data.message || 'Dữ liệu đã thay đổi ở phiên khác.', 'warning');
+                    this.openTaskDrawer(this.currentTask.id);
+                    return;
+                }
+
+                if (!res.ok) {
+                    this.toast(res.data.message || 'Không thể lưu thay đổi.', 'error');
+                    return;
+                }
+
+                this.toast('Đã lưu cập nhật công việc.');
+                this.renderDrawerTask(res.data.task);
+                window.setTimeout(() => window.location.reload(), 400);
+            });
+        }
+
+        document.getElementById('drawer-complete-btn')?.addEventListener('click', async () => {
+            if (!this.currentTask) {
+                return;
+            }
+            const isCompleted = this.currentTask.status === 'completed';
+            await this.toggleTaskComplete(this.currentTask.id, isCompleted);
+        });
+
+        document.getElementById('drawer-pin-btn')?.addEventListener('click', async () => {
+            if (!this.currentTask) {
+                return;
+            }
+            const res = await this.apiFetch(`/tasks/${this.currentTask.id}/pin`, { method: 'POST' });
+            if (res.ok) {
+                this.currentTask.is_pinned = res.data.is_pinned;
+                this.renderDrawerTask(this.currentTask);
+                this.toast(res.data.is_pinned ? 'Đã ghim công việc.' : 'Đã bỏ ghim công việc.', 'info');
+            }
+        });
+
+        document.getElementById('drawer-duplicate-btn')?.addEventListener('click', async () => {
+            if (!this.currentTask) {
+                return;
+            }
+            const res = await this.apiFetch(`/tasks/${this.currentTask.id}/duplicate`, { method: 'POST' });
+            if (res.ok) {
+                this.toast('Đã nhân bản công việc.');
+                window.setTimeout(() => window.location.reload(), 400);
+            }
+        });
+
+        document.getElementById('drawer-archive-btn')?.addEventListener('click', async () => {
+            if (!this.currentTask) {
+                return;
+            }
+            const endpoint = this.currentTask.archived_at
+                ? `/tasks/${this.currentTask.id}/unarchive`
+                : `/tasks/${this.currentTask.id}/archive`;
+            const res = await this.apiFetch(endpoint, { method: 'POST' });
+            if (res.ok) {
+                this.toast(res.data.message || 'Đã cập nhật lưu trữ.');
+                window.setTimeout(() => window.location.reload(), 400);
+            }
+        });
+
+        document.getElementById('drawer-delete-btn')?.addEventListener('click', async () => {
+            if (!this.currentTask) {
+                return;
+            }
+            const taskId = this.currentTask.id;
+            const res = await this.apiFetch(`/tasks/${taskId}`, { method: 'DELETE' });
+            if (res.ok) {
+                this.closeOverlay('app-task-drawer');
+                document.querySelector(`[data-task-row="${taskId}"]`)?.remove();
+                this.toast('Đã chuyển công việc vào thùng rác.', 'info', async () => {
+                    await this.apiFetch(`/tasks/${taskId}/restore`, { method: 'POST' });
+                    window.location.reload();
+                });
+            }
+        });
+
+        document.getElementById('drawer-hide-completed-checklists')?.addEventListener('change', (e) => {
+            this.hideCompletedChecklists = e.target.checked;
+            if (this.currentTask) {
+                this.renderDrawerChecklists(this.currentTask.checklists || []);
+            }
+        });
+
+        document.getElementById('drawer-checklist-add-form')?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!this.currentTask) {
+                return;
+            }
+            const input = document.getElementById('drawer-checklist-new-input');
+            const content = input.value.trim();
+            if (!content) {
+                return;
+            }
+
+            const res = await this.apiFetch(`/tasks/${this.currentTask.id}/checklists`, {
+                method: 'POST',
+                body: JSON.stringify({ content }),
+            });
+            if (res.ok && res.data.item) {
+                input.value = '';
+                this.currentTask.checklists.push(res.data.item);
+                this.renderDrawerChecklists(this.currentTask.checklists);
+            }
+        });
+
+        document.getElementById('drawer-subtask-add-form')?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!this.currentTask) {
+                return;
+            }
+            const input = document.getElementById('drawer-subtask-new-input');
+            const title = input.value.trim();
+            if (!title) {
+                return;
+            }
+
+            const res = await this.apiFetch('/tasks', {
+                method: 'POST',
+                body: JSON.stringify({
+                    title,
+                    parent_id: this.currentTask.id,
+                    project_id: this.currentTask.project_id,
+                }),
+            });
+            if (res.ok && res.data.task) {
+                input.value = '';
+                this.currentTask.subtasks.push(res.data.task);
+                this.renderDrawerSubtasks(this.currentTask.subtasks);
             }
         });
     },
