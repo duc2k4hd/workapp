@@ -1,17 +1,19 @@
 # Module Context: SETTINGS (Cài Đặt Hệ Thống)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 1 nền tảng, Phase 6/9/10 mở rộng)
-- **Mục tiêu**: Quản lý tập trung toàn bộ cấu hình cá nhân hóa, nghiệp vụ công việc, thông báo, giao diện và dữ liệu của Admin.
-- **Phạm vi**: 5 nhóm: Tài khoản, Công việc (trạng thái/ưu tiên mặc định, auto rollover, ngày làm việc/nghỉ, quy tắc checklist, thời lượng mặc định, ngày đầu tuần), Thông báo (bật/tắt, email nhận, giờ nhắc 08:00/22:00, gửi thử), Giao diện (Compact/Comfortable, sidebar thu gọn, view mặc định), Dữ liệu (export, backup/restore, thùng rác, dung lượng).
-- **Business Rules**:
-  - Không expose SMTP password hoặc secrets ra frontend.
-  - Mọi cấu hình lưu trong `user_settings` và `notification_preferences`, có validation chặt chẽ.
-- **Data Model & Relationships**: `user_settings`, `notification_preferences`, `users`.
-- **Thành phần dự kiến**: `SettingsController`, `SettingsService`, `UpdateWorkSettingsRequest`, `UpdateNotificationSettingsRequest`, `UpdateUiSettingsRequest`.
-- **Luồng Frontend**: `Cài Đặt Hệ Thống | Work App` với các tab/section rõ ràng, responsive trên mobile.
-- **Validation**: Giờ `HH:mm`, `trash_retention_days >= 1`, enum hợp lệ.
-- **Module phụ thuộc**: `AUTH`, `TASK`, `ROLLOVER`, `NOTIFICATION`, `BACKUP`.
-- **Edge cases**: Đổi giờ nhắc 08:00/22:00 ngay trước/sau giờ chạy scheduler.
-- **Test cases**: Cập nhật từng nhóm settings, validation lỗi, không lộ secrets.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+- **Trạng thái**: `[x] Đã triển khai nền tảng` (Phase 1 — phần Export/Backup/Restore sẽ mở rộng ở Phase 10)
+- **Mục tiêu**: Quản lý tập trung toàn bộ cấu hình tài khoản, bảo mật, công việc, thông báo và giao diện của Admin.
+- **Phạm vi đã triển khai**:
+  - Tab **Tài Khoản**: cập nhật họ tên, email đăng nhập, email nhận thông báo, upload/xóa ảnh đại diện (`storage/app/public/avatars/`).
+  - Tab **Bảo Mật & Phiên**: đổi mật khẩu (yêu cầu mật khẩu hiện tại, tối thiểu 10 ký tự gồm chữ hoa/thường/số), xem danh sách phiên đang hoạt động từ bảng `sessions`, đăng xuất các thiết bị khác.
+  - Tab **Công Việc**: cấu hình `default_task_status`, `default_task_priority`, `auto_rollover_enabled`, `rollover_on_weekends`, `working_days`, `auto_complete_parent`, `default_estimated_minutes`, `week_start_day`, `trash_retention_days`.
+  - Tab **Thông Báo**: bật/tắt email, nhắc lập kế hoạch ngày + giờ (`HH:mm`), nhắc việc chưa hoàn thành + giờ (`HH:mm`).
+  - Tab **Giao Diện**: `density_mode` (`comfortable`/`compact`), `default_view`, `sidebar_collapsed`, và endpoint JSON `PATCH /settings/sidebar`.
+- **Data Model & Relationships**: `user_settings` (`belongsTo User`), `users`, `sessions`.
+- **Files hiện có**:
+  - `app/Models/UserSetting.php`, `app/Models/User.php`
+  - `app/Http/Controllers/SettingsController.php`
+  - `app/Http/Requests/Settings/{UpdateProfileRequest,UpdatePasswordRequest,UpdateWorkSettingsRequest,UpdateNotificationSettingsRequest,UpdateAppearanceSettingsRequest}.php`
+  - `resources/views/settings/index.blade.php`
+- **Test cases đã pass**: `tests/Feature/Settings/SettingsTest.php` (6 tests).
+- **Chưa hoàn thành**: Tab Dữ liệu (Export/Backup/Restore ở Phase 8/10) và nút Gửi thử email (Phase 6).
 - **Known issues**: Chưa có.

@@ -9,13 +9,13 @@
 - **Tiêu chí nghiệm thu**: Toàn bộ tài liệu Phase 0 đầy đủ, nhất quán, không sai lệch so với code hiện tại.
 
 ## Phase 1 — Foundation
-- [ ] Cấu hình `config/workapp.php`, timezone UTC + hiển thị `Asia/Ho_Chi_Minh`, locale `vi`, chạy migration nền (`jobs`, `user_settings`, mở rộng `users`).
-- [ ] Cấu hình Vite output vào `public/assets/`, font self-hosted, Lucide icons, CSS variables Design System.
-- [ ] Authentication (Login, Logout, Remember, Forgot/Reset Password, Change Password, Rate Limit, Session management, Command tạo Admin).
-- [ ] Application Shell (Desktop Sidebar + Topbar + Right Drawer; Mobile Bottom Nav 5 mục + Safe Area), Global Title helper, Global Error pages, Security Headers middleware.
-- [ ] Cài đặt nền tảng (`Settings` cơ bản).
+- [x] Cấu hình `config/workapp.php`, timezone UTC + hiển thị `Asia/Ho_Chi_Minh`, locale `vi`, chạy migration nền (`jobs`, `user_settings`, mở rộng `users`).
+- [x] Cấu hình Vite output vào `public/assets/build`, CSS variables Design System, Lucide SVG components, JS modular.
+- [x] Authentication (Login, Logout, Remember, Forgot/Reset Password, Change Password, Rate Limit, Session management, Command tạo Admin `workapp:create-admin`).
+- [x] Application Shell (Desktop Sidebar thu gọn được + Topbar; Mobile Bottom Nav + Bottom Sheet + Safe Area), Global Title helper (`PageTitle`), Global Error pages (`403, 404, 419, 429, 500`), `SecurityHeadersMiddleware`.
+- [x] Cài đặt nền tảng (`Settings` 5 nhóm: Tài Khoản, Bảo Mật & Phiên, Công Việc, Thông Báo, Giao Diện).
 - **Dependency**: Phase 0.
-- **Test**: Auth tests, Security headers & middleware tests, Layout smoke tests.
+- **Test**: `SupportHelpersTest`, `AuthenticationTest`, `SettingsTest`, `CreateAdminCommandTest`, `ExampleTest` (21/21 pass).
 
 ## Phase 2 — Core Task Management
 - [ ] Enums (`TaskStatus`, `TaskPriority`, `ProjectStatus`) & Migrations (`projects`, `tags`, `tasks`, `task_checklists`, `task_tags`, `task_activities`).
