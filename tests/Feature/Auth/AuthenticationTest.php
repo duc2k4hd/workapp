@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -52,6 +54,17 @@ class AuthenticationTest extends TestCase
 
         $response->assertRedirect(route('dashboard'));
         $this->assertAuthenticatedAs($user);
+
+        /** @var SessionGuard $guard */
+        $guard = Auth::guard('web');
+
+        $recallerCookie = collect($response->headers->getCookies())
+            ->first(fn ($cookie): bool => $cookie->getName() === $guard->getRecallerName());
+
+        $this->assertNotNull($recallerCookie);
+        $expiresAt = $recallerCookie->getExpiresTime();
+        $this->assertGreaterThanOrEqual(now()->addDays(29)->timestamp, $expiresAt);
+        $this->assertLessThanOrEqual(now()->addDays(31)->timestamp, $expiresAt);
 
         $user->refresh();
         $this->assertNotNull($user->last_login_at);

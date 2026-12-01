@@ -48,5 +48,6 @@ return [
         'login_rate_limit_max_attempts' => 5,
         'login_rate_limit_decay_seconds' => 60,
         'min_password_length' => 10,
+        'remember_duration_minutes' => 30 * 24 * 60, // 30 ngày
     ],
 ];

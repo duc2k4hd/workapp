@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
@@ -36,6 +37,13 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale($locale);
         CarbonImmutable::setLocale($locale);
         Date::use(CarbonImmutable::class);
+
+        Auth::resolved(function ($auth): void {
+            $guard = $auth->guard('web');
+            if ($guard instanceof SessionGuard) {
+                $guard->setRememberDuration((int) config('workapp.auth.remember_duration_minutes', 43200));
+            }
+        });
 
         View::composer('layouts.app', function (\Illuminate\View\View $view): void {
             $user = Auth::user();

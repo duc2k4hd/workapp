@@ -30,7 +30,7 @@
                  placeholder="••••••••••" />
 
         <div class="flex items-center justify-between gap-2">
-            <x-checkbox label="Ghi nhớ đăng nhập" name="remember" :checked="old('remember')" />
+            <x-checkbox label="Ghi nhớ đăng nhập (30 ngày)" name="remember" :checked="old('remember')" />
 
             <a href="{{ route('password.request') }}" class="text-[13px] font-medium text-[#2563EB] hover:underline">
                 Quên mật khẩu?
