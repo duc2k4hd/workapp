@@ -1,0 +1,23 @@
+# Module Context: AUTH (Xác Thực & Tài Khoản Admin)
+
+- **Trạng thái**: `[ ] Chưa triển khai` (Phase 1)
+- **Mục tiêu**: Bảo vệ toàn bộ ứng dụng cá nhân bằng xác thực phiên (session), chỉ hỗ trợ 1 tài khoản Admin, không mở đăng ký công khai.
+- **Phạm vi**: Đăng nhập, đăng xuất, ghi nhớ đăng nhập, đổi mật khẩu, quên/đặt lại mật khẩu qua email, quản lý thông tin cá nhân & avatar, quản lý phiên đăng nhập & đăng xuất thiết bị khác, 2FA (tùy chọn an toàn), rate limiting.
+- **Business Rules**:
+  - Không có route `/register`.
+  - Không hardcode credential production; tạo Admin qua Artisan command `workapp:create-admin`.
+  - Toàn bộ route nghiệp vụ bọc middleware `auth`.
+  - Chống open redirect sau đăng nhập.
+- **Data Model & Relationships**: `users` (1-1 `user_settings`, 1-n `sessions`, `password_reset_tokens`). Hiện có `app/Models/User.php` mặc định Laravel.
+- **Thành phần dự kiến**:
+  - Routes: `login`, `logout`, `password.request`, `password.reset`, `profile.*`, `sessions.*`.
+  - Controllers: `Auth/AuthenticatedSessionController`, `Auth/PasswordResetController`, `ProfileController`.
+  - FormRequests: `LoginRequest`, `UpdatePasswordRequest`, `UpdateProfileRequest`.
+  - Console: `workapp:create-admin`.
+- **Luồng Frontend**: Form đăng nhập gọn nhẹ (`Đăng Nhập | Work App`), input >= 16px trên mobile, thông báo lỗi rate limit rõ ràng.
+- **Validation**: Email hợp lệ, password tối thiểu 10–12 ký tự khi đổi/đặt lại, avatar validate MIME (`jpg,png,webp`) & dung lượng.
+- **Module phụ thuộc**: `SETTINGS_CONTEXT`, `NOTIFICATION_CONTEXT` (reset password mail).
+- **Edge cases**: Brute-force login, hết hạn token reset password, session bị invalidate khi đổi mật khẩu, logout thiết bị khác.
+- **Test cases**: Login đúng/sai, rate limit khóa tạm thời, chưa login redirect về `/login`, đổi mật khẩu, reset mật khẩu, kiểm tra không có route nghiệp vụ nào thiếu `auth`.
+- **Đã hoàn thành**: `User` model mặc định Laravel. **Chưa hoàn thành**: Toàn bộ luồng Auth Admin.
+- **Known issues**: Chưa có.

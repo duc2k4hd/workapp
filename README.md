@@ -1,58 +1,62 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Work App — Quản Lý Công Việc Hàng Ngày Chi Tiết & Tiện Lợi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Ứng dụng web quản lý công việc cá nhân toàn diện, xây dựng trên nền tảng **Laravel 13**, **PHP 8.4**, **Blade + Alpine.js + Tailwind CSS v4 + Vite 8**, hỗ trợ cài đặt dưới dạng **PWA** trên máy tính, tablet và điện thoại.
 
-## About Laravel
+- **Domain Production**: `https://workapp.id.vn`
+- **Ngôn ngữ mặc định**: Tiếng Việt (`vi`)
+- **Múi giờ nghiệp vụ**: `Asia/Ho_Chi_Minh` (lưu trữ DB theo UTC)
+- **Định dạng hiển thị**: Ngày `dd/MM/yyyy`, Giờ `HH:mm`, Ngày giờ `dd/MM/yyyy HH:mm`, Tuần bắt đầu từ Thứ Hai.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack Hiện Tại
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Backend**: Laravel `^13.17` (v13.44.1), PHP `8.4.4`, Eloquent ORM, Queue (`database`), Cache (`database`), Session (`database`).
+- **Database**: MySQL / MariaDB (Production & Local), SQLite `:memory:` (Unit/Feature test nhanh; concurrency & locking test chạy trên MySQL).
+- **Frontend**: Blade Templates, Alpine.js, Tailwind CSS v4 (`@tailwindcss/vite` ^4.0.0), Vite `^8.0.0`, Lucide Icons, Font Be Vietnam Pro / Inter (self-hosted).
+- **Testing & Quality**: PHPUnit `^12.5.12`, Laravel Pint `^1.27`.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Cài Đặt Môi Trường Local
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Cài đặt dependencies:
+   ```bash
+   composer install
+   npm install
+   ```
+2. Tạo file `.env` từ `.env.example`, cấu hình database MySQL (`DB_DATABASE=workapp`), `APP_TIMEZONE=UTC` (hiển thị theo `config/workapp.php` -> `Asia/Ho_Chi_Minh`), và chạy:
+   ```bash
+   php artisan key:generate
+   php artisan migrate
+   php artisan storage:link
+   ```
+3. Khởi chạy môi trường phát triển:
+   ```bash
+   composer run dev
+   ```
+4. Chạy kiểm thử:
+   ```bash
+   php artisan test --compact
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Hệ Thống Tài Liệu & Context
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Toàn bộ tài liệu thiết kế, quy tắc nghiệp vụ và context module nằm trong thư mục `docs/`:
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- [docs/CONTEXT.md](docs/CONTEXT.md) — Context chính thức toàn dự án (bắt buộc đọc trước khi code).
+- [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — Yêu cầu chức năng & phi chức năng.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Kiến trúc hệ thống.
+- [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md) — Quy tắc nghiệp vụ cốt lõi.
+- [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) — Thiết kế cơ sở dữ liệu & ERD.
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — Hệ thống giao diện & UI/UX.
+- [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) — Kế hoạch triển khai theo 11 Phase.
+- [docs/PROGRESS.md](docs/PROGRESS.md) — Tiến độ triển khai thực tế.
+- [docs/TESTING_PLAN.md](docs/TESTING_PLAN.md) — Kế hoạch & ma trận kiểm thử.
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Hướng dẫn triển khai production.
+- [docs/SECURITY.md](docs/SECURITY.md) — Quy tắc bảo mật.
+- [docs/DECISIONS.md](docs/DECISIONS.md) — Nhật ký quyết định kiến trúc (ADR).
+- [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) — Các vấn đề & giới hạn đã biết.
+- `docs/modules/*.md` — Tài liệu context chi tiết của từng module.

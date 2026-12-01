@@ -146,3 +146,43 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+
+---
+
+# Work App — Hướng Dẫn Bắt Buộc Cho AI Agent
+
+## 1. Tài liệu cần đọc trước khi làm việc
+1. Luôn đọc `docs/CONTEXT.md` trước khi bắt đầu bất kỳ task nào.
+2. Đọc `docs/BUSINESS_RULES.md` và `docs/DATABASE_DESIGN.md` trước khi thay đổi logic hoặc schema.
+3. Đọc file context của module liên quan trong `docs/modules/<MODULE>_CONTEXT.md`.
+4. Kiểm tra `docs/DEVELOPMENT_PLAN.md`, `docs/PROGRESS.md` và `docs/KNOWN_ISSUES.md`.
+
+## 2. Nguyên tắc kiến trúc & dữ liệu
+- **Kiến trúc**: Modular Monolith trên Laravel 13 + PHP 8.4 + MySQL/MariaDB. Không overengineering, không tự ý thêm microservice hay abstraction dư thừa.
+- **Không tự ý phá vỡ kiến trúc**: Tuân thủ cấu trúc `app/Services`, `app/Actions`, `app/Enums`, `app/Http/Requests`, `app/Models`, `public/assets/`, `storage/app/public/`.
+- **Không làm mất dữ liệu**: Tuyệt đối không chạy `migrate:fresh`, `db:wipe`, `truncate` trên dữ liệu thật; không xóa file vật lý khi soft-delete task.
+- **Không bỏ qua testing**: Mọi thay đổi nghiệp vụ phải có test tự động (PHPUnit) đi kèm và chạy pass trước khi báo cáo.
+- **Cập nhật context**: Sau mỗi thay đổi ảnh hưởng đến nghiệp vụ, schema, routes hoặc trạng thái phase, phải cập nhật `docs/modules/<MODULE>_CONTEXT.md`, `docs/PROGRESS.md` (và `docs/DECISIONS.md` nếu có quyết định kiến trúc mới).
+
+## 3. Quy tắc Git và Commit bắt buộc
+Sau mỗi lần hoàn thành một nhóm thay đổi code, AI phải phân tích chính xác những thay đổi đã thực hiện và đề xuất một **commit message bằng tiếng Việt có dấu** theo chuẩn Conventional Commits:
+- `feat(scope): Thêm chức năng mới.`
+- `fix(scope): Sửa lỗi.`
+- `refactor(scope): Tái cấu trúc code.`
+- `perf(scope): Tối ưu hiệu năng.`
+- `style(scope): Điều chỉnh giao diện hoặc định dạng code.`
+- `test(scope): Thêm hoặc sửa kiểm thử.`
+- `docs(scope): Cập nhật tài liệu.`
+- `chore(scope): Công việc bảo trì.`
+- `build(scope): Thay đổi cấu hình build.`
+- `ci(scope): Thay đổi CI/CD.`
+- `security(scope): Cải thiện bảo mật.`
+
+**Yêu cầu tuyệt đối:**
+- Chỉ in nội dung commit message trong đoạn chat.
+- KHÔNG chạy lệnh `git commit`, `git add`, `git push`.
+- KHÔNG tự động stage file, tạo commit, tạo/chuyển branch.
+- KHÔNG thực hiện `git reset`, `git rebase`, hoặc `force push`.
+- KHÔNG in commit message dưới dạng câu lệnh shell.
+- Không đề xuất commit mô tả các chức năng chưa thực sự được triển khai.

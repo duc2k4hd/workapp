@@ -1,0 +1,90 @@
+# Kế Hoạch Triển Khai Theo Phase — Work App
+
+## Phase 0 — Phân tích và thiết kế
+- [x] Audit dự án hiện tại, PHP/Laravel/Node/Git/DB.
+- [x] Xác định tech stack & kiến trúc Modular Monolith.
+- [x] Cập nhật `AGENTS.md` và `README.md`.
+- [x] Xây dựng `docs/CONTEXT.md` và các tài liệu nền (`REQUIREMENTS`, `ARCHITECTURE`, `BUSINESS_RULES`, `DATABASE_DESIGN`, `DESIGN_SYSTEM`, `TESTING_PLAN`, `DEPLOYMENT`, `SECURITY`, `DECISIONS`, `KNOWN_ISSUES`).
+- [x] Xây dựng 20 file context module trong `docs/modules/`.
+- **Tiêu chí nghiệm thu**: Toàn bộ tài liệu Phase 0 đầy đủ, nhất quán, không sai lệch so với code hiện tại.
+
+## Phase 1 — Foundation
+- [ ] Cấu hình `config/workapp.php`, timezone UTC + hiển thị `Asia/Ho_Chi_Minh`, locale `vi`, chạy migration nền (`jobs`, `user_settings`, mở rộng `users`).
+- [ ] Cấu hình Vite output vào `public/assets/`, font self-hosted, Lucide icons, CSS variables Design System.
+- [ ] Authentication (Login, Logout, Remember, Forgot/Reset Password, Change Password, Rate Limit, Session management, Command tạo Admin).
+- [ ] Application Shell (Desktop Sidebar + Topbar + Right Drawer; Mobile Bottom Nav 5 mục + Safe Area), Global Title helper, Global Error pages, Security Headers middleware.
+- [ ] Cài đặt nền tảng (`Settings` cơ bản).
+- **Dependency**: Phase 0.
+- **Test**: Auth tests, Security headers & middleware tests, Layout smoke tests.
+
+## Phase 2 — Core Task Management
+- [ ] Enums (`TaskStatus`, `TaskPriority`, `ProjectStatus`) & Migrations (`projects`, `tags`, `tasks`, `task_checklists`, `task_tags`, `task_activities`).
+- [ ] Task CRUD, Quick Create, Inbox, Soft Delete & Restore, Pin, Sort order, Bulk Actions.
+- [ ] Checklist & Subtask (chống vòng lặp, cảnh báo hoàn thành cha).
+- [ ] Projects & Tags cơ bản.
+- [ ] Chế độ xem List, Kanban, Compact + Bộ lọc & Detail Drawer bên phải.
+- **Dependency**: Phase 1.
+- **Test**: Task tests, Checklist/Subtask tests, Project/Tag tests.
+
+## Phase 3 — Daily Planning
+- [ ] Migrations (`daily_plans`, `daily_plan_tasks`).
+- [ ] Lập kế hoạch ngày, chọn việc từ Inbox/Dự án, Top 3 ưu tiên, việc phát sinh.
+- [ ] Xác nhận kế hoạch (`draft` -> `confirmed`), Ngày nghỉ (`rest_day`), Tổng kết ngày (`closed`).
+- [ ] Dashboard Hôm Nay (khối lượng, tiến độ ngày, lịch sử kế hoạch).
+- **Dependency**: Phase 2.
+- **Test**: Daily Plan tests, Snapshot & Counting tests.
+
+## Phase 4 — Weekly, Monthly và Goals
+- [ ] Migrations (`weekly_plans`, `weekly_plan_tasks`, `monthly_plans`, `monthly_plan_tasks`, `goals`, `goal_milestones`).
+- [ ] Kế hoạch tuần (7 cột desktop, agenda mobile, kéo/chuyển ngày, tổng kết tuần).
+- [ ] Kế hoạch tháng (mục tiêu tháng, phân bổ tuần giao tháng/năm, tổng kết tháng).
+- [ ] Quản lý mục tiêu & Milestones (3 chế độ tính tiến độ tách biệt).
+- **Dependency**: Phase 3.
+- **Test**: Weekly/Monthly linking tests, Cross-month/year week tests, Goal progress tests.
+
+## Phase 5 — Automation (Recurring & Rollover)
+- [ ] Migrations (`recurring_rules`, `task_rollovers`, `scheduler_runs`).
+- [ ] `RecurrenceService` & `workapp:generate-recurring-tasks` (xử lý ngày 31, năm nhuận, pause/resume, edit scope).
+- [ ] `RolloverService` & `workapp:rollover-tasks` (`00:00` VN, `lockForUpdate`, idempotency, snapshot `daily_plan_tasks`).
+- [ ] `workapp:reconcile-daily-plans` (phục hồi server downtime).
+- **Dependency**: Phase 3, 4.
+- **Test**: Full Rollover test suite, Recurrence test suite, MySQL Concurrency integration tests.
+
+## Phase 6 — Notification & Email
+- [ ] Migrations (`notification_preferences`, `notification_deliveries`, `task_reminders`, `notifications`).
+- [ ] Email templates responsive tiếng Việt (`workapp.id.vn`).
+- [ ] `workapp:send-daily-plan-reminders` (`08:00`), `workapp:send-daily-incomplete-reports` (`22:00`), `workapp:process-reminders`, `workapp:reconcile-notifications`.
+- [ ] Trung tâm thông báo trong app & cấu hình Notification Settings + gửi thử email.
+- **Dependency**: Phase 5.
+- **Test**: Notification tests, Idempotency & Retry tests.
+
+## Phase 7 — Productivity
+- [ ] Calendar View (Ngày, Tuần, Tháng, Agenda, xuất ICS).
+- [ ] Time Tracking (`time_entries`, 1 phiên active, xử lý qua nửa đêm) + Focus Mode + Pomodoro.
+- [ ] Global Search & Command Palette (`Ctrl+K`/`Cmd+K`) + Saved Filters (`saved_filters`).
+- [ ] Notes (`notes`) & Attachments (`task_attachments`, public/private disk, preview, `workapp:cleanup-temp-files`).
+- **Dependency**: Phase 2, 3.
+- **Test**: Time tracking midnight split tests, Search & Filter tests, Attachment security tests.
+
+## Phase 8 — Reporting
+- [ ] Dashboard hoàn chỉnh (tùy chỉnh widget).
+- [ ] Báo cáo Ngày / Tuần / Tháng / Quý / Năm, hiệu suất dự án & mục tiêu, phát hiện việc trì hoãn nhiều lần.
+- [ ] Export Excel / CSV / JSON.
+- **Dependency**: Phase 4, 5, 7.
+- **Test**: Report formula tests, Distinct counting tests, Export tests.
+
+## Phase 9 — PWA và Mobile
+- [ ] Web App Manifest, PWA icons (`storage/app/public/pwa/`), Service Worker (static assets & offline shell, clear cache on logout).
+- [ ] Hướng dẫn Add to Home Screen iOS, kiểm thử Mobile UI toàn diện (`320px`–`414px`).
+- **Dependency**: Phase 1–8.
+- **Test**: Browser responsive & mobile interaction tests.
+
+## Phase 10 — Hardening
+- [ ] Security audit, Performance & DB index audit với dữ liệu giả lập >= 10.000 tasks, 100 projects.
+- [ ] Full regression & MySQL concurrency testing.
+- [ ] Backup & Restore (DB + files, lưu ngoài public, có xác nhận) & Thùng rác auto-cleanup theo retention.
+- **Dependency**: Phase 9.
+
+## Phase 11 — Production
+- [ ] Cấu hình server `https://workapp.id.vn`, Cron, Supervisor Queue Worker, SMTP, Backup tự động, Health check, Production Readiness Checklist.
+- **Dependency**: Phase 10.
