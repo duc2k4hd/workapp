@@ -91,8 +91,15 @@ body {
 
 .app-sidebar.is-collapsed .sidebar-label,
 .app-sidebar.is-collapsed .sidebar-section-title,
-.app-sidebar.is-collapsed .sidebar-user-meta {
+.app-sidebar.is-collapsed .sidebar-user-meta,
+.app-sidebar.is-collapsed .sidebar-brand-link {
     display: none;
+}
+
+.app-sidebar.is-collapsed .sidebar-header {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
 }
 
 .app-sidebar.is-collapsed .sidebar-nav-item {

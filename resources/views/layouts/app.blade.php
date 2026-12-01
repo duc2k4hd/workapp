@@ -33,12 +33,12 @@
         <div data-flash-toast="{{ session('error') }}" data-flash-type="error" class="hidden"></div>
     @endif
 
-    <div class="flex min-h-screen w-full">
+    <div class="flex min-h-screen w-full md:h-screen md:overflow-hidden">
         {{-- Desktop Sidebar --}}
         <aside id="app-desktop-sidebar"
-               class="app-sidebar hidden shrink-0 flex-col border-r border-[#E2E8F0] bg-[#F8FAFC] md:flex {{ $sidebarCollapsed ? 'is-collapsed' : '' }}">
-            <div class="flex h-12 items-center justify-between border-b border-[#E2E8F0] px-3">
-                <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-2">
+               class="app-sidebar hidden shrink-0 flex-col border-r border-[#E2E8F0] bg-[#F8FAFC] md:flex md:h-screen {{ $sidebarCollapsed ? 'is-collapsed' : '' }}">
+            <div class="sidebar-header flex h-12 shrink-0 items-center justify-between border-b border-[#E2E8F0] px-3">
+                <a href="{{ route('dashboard') }}" class="sidebar-brand-link flex min-w-0 items-center gap-2">
                     <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] bg-[#2563EB] text-white">
                         <x-icon name="check-square" class="h-4 w-4" />
                     </span>
@@ -237,7 +237,7 @@
         </aside>
 
         {{-- Main Shell --}}
-        <div class="flex min-w-0 flex-1 flex-col">
+        <div class="flex min-w-0 flex-1 flex-col md:h-screen md:overflow-hidden">
             {{-- Sticky Topbar --}}
             <header class="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between border-b border-[#E2E8F0] bg-white px-3 md:px-5">
                 <div class="flex min-w-0 items-center gap-2.5">
@@ -345,7 +345,7 @@
             </header>
 
             {{-- Main Content --}}
-            <main class="flex-1 bg-white px-3 py-4 pb-20 md:px-6 md:py-5 md:pb-6">
+            <main class="flex-1 bg-white px-3 py-4 pb-20 md:overflow-y-auto md:px-6 md:py-5 md:pb-6">
                 <div id="pwa-update-banner" class="mb-3 hidden items-center justify-between gap-2 rounded-[6px] border border-blue-200 bg-blue-50 px-3 py-2 text-[12.5px] text-[#0F172A]">
                     <span>Đã có phiên bản ứng dụng mới.</span>
                     <button type="button" id="pwa-reload-btn" class="rounded-[5px] bg-[#2563EB] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#1D4ED8] cursor-pointer">
