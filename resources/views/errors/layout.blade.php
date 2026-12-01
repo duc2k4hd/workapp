@@ -4,6 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2563EB">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/storage/pwa/favicon-32x32.png">
+    <link rel="icon" type="image/png" href="/storage/branding/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/storage/pwa/apple-touch-icon-180x180.png">
     <title>{{ $code }} — {{ $title }} | {{ config('workapp.brand_name', 'Work App') }}</title>
     @if (file_exists(public_path('assets/build/manifest.json')))
         @vite(['resources/css/app.css'], 'assets/build')

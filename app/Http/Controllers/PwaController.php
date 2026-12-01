@@ -72,6 +72,8 @@ class PwaController extends Controller
         $staticAssets = [
             '/offline',
             '/manifest.webmanifest',
+            '/favicon.ico',
+            '/storage/branding/favicon.png',
             '/storage/pwa/icon-192x192.png',
             '/storage/pwa/icon-512x512.png',
             '/storage/pwa/apple-touch-icon-180x180.png',
@@ -157,6 +159,8 @@ self.addEventListener('fetch', (event) => {
 
     const isStaticAsset = url.pathname.startsWith('/assets/')
         || url.pathname.startsWith('/storage/pwa/')
+        || url.pathname === '/storage/branding/favicon.png'
+        || url.pathname === '/favicon.ico'
         || url.pathname === '/manifest.webmanifest';
 
     if (isStaticAsset) {

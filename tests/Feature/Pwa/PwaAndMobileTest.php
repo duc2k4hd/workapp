@@ -29,6 +29,10 @@ class PwaAndMobileTest extends TestCase
         foreach (['icon-192x192.png', 'icon-512x512.png', 'icon-maskable-512x512.png', 'apple-touch-icon-180x180.png', 'favicon-32x32.png'] as $file) {
             $this->assertTrue(Storage::disk('public')->exists('pwa/'.$file), "Missing PWA icon: {$file}");
         }
+
+        $this->assertTrue(Storage::disk('public')->exists('branding/favicon.png'));
+        $this->assertFileExists(public_path('favicon.ico'));
+        $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
     }
 
     public function test_service_worker_caches_only_static_assets_and_respects_scope(): void

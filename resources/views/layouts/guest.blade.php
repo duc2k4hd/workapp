@@ -10,7 +10,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="{{ config('workapp.brand_name') }}">
     <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="icon" type="image/png" sizes="32x32" href="/storage/pwa/favicon-32x32.png">
+    <link rel="icon" type="image/png" href="/storage/branding/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/storage/pwa/apple-touch-icon-180x180.png">
     <title>{{ \App\Support\PageTitle::make($pageTitle ?? null) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'], 'assets/build')

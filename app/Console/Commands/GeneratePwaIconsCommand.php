@@ -11,7 +11,7 @@ class GeneratePwaIconsCommand extends Command
 {
     protected $signature = 'workapp:generate-pwa-icons';
 
-    protected $description = 'Sinh bộ biểu tượng PWA PNG chuẩn cho Work App vào storage/app/public/pwa';
+    protected $description = 'Sinh bộ biểu tượng PWA PNG và favicon.ico cho Work App từ ảnh nguồn thương hiệu';
 
     public function handle(): int
     {
@@ -21,40 +21,113 @@ class GeneratePwaIconsCommand extends Command
             return self::FAILURE;
         }
 
+        $disk = Storage::disk('public');
+        $sourcePath = $disk->exists('branding/favicon.png') ? $disk->path('branding/favicon.png') : null;
+
         $targets = [
-            ['file' => 'pwa/favicon-32x32.png', 'size' => 32, 'paddingRatio' => 0.16],
-            ['file' => 'pwa/apple-touch-icon-180x180.png', 'size' => 180, 'paddingRatio' => 0.18],
-            ['file' => 'pwa/icon-192x192.png', 'size' => 192, 'paddingRatio' => 0.18],
-            ['file' => 'pwa/icon-512x512.png', 'size' => 512, 'paddingRatio' => 0.18],
-            ['file' => 'pwa/icon-maskable-512x512.png', 'size' => 512, 'paddingRatio' => 0.28],
+            ['file' => 'pwa/favicon-32x32.png', 'size' => 32, 'paddingRatio' => 0.0, 'maskable' => false],
+            ['file' => 'pwa/apple-touch-icon-180x180.png', 'size' => 180, 'paddingRatio' => 0.0, 'maskable' => false],
+            ['file' => 'pwa/icon-192x192.png', 'size' => 192, 'paddingRatio' => 0.0, 'maskable' => false],
+            ['file' => 'pwa/icon-512x512.png', 'size' => 512, 'paddingRatio' => 0.0, 'maskable' => false],
+            ['file' => 'pwa/icon-maskable-512x512.png', 'size' => 512, 'paddingRatio' => 0.14, 'maskable' => true],
         ];
 
-        $disk = Storage::disk('public');
-
         foreach ($targets as $item) {
-            $pngData = $this->renderIconPng($item['size'], $item['paddingRatio']);
+            $pngData = $sourcePath !== null
+                ? $this->resizeFromSource($sourcePath, $item['size'], $item['paddingRatio'], $item['maskable'])
+                : $this->renderFallbackIconPng($item['size'], max(0.16, $item['paddingRatio']));
+
             $disk->put($item['file'], $pngData);
         }
 
-        $this->info('Đã sinh '.count($targets).' tệp biểu tượng PWA tại storage/app/public/pwa.');
+        // Tạo public/favicon.ico chuẩn ICO (chứa 16x16 và 32x32 PNG) để trình duyệt đọc trực tiếp /favicon.ico.
+        $png16 = $sourcePath !== null
+            ? $this->resizeFromSource($sourcePath, 16, 0.0, false)
+            : $this->renderFallbackIconPng(16, 0.16);
+        $png32 = $disk->get('pwa/favicon-32x32.png') ?? '';
+
+        file_put_contents(public_path('favicon.ico'), $this->buildIcoBinary([
+            ['size' => 16, 'data' => $png16],
+            ['size' => 32, 'data' => $png32],
+        ]));
+
+        $this->info('Đã sinh '.count($targets).' biểu tượng PWA và public/favicon.ico thành công.');
 
         return self::SUCCESS;
     }
 
-    private function renderIconPng(int $size, float $paddingRatio): string
+    private function resizeFromSource(string $sourcePath, int $size, float $paddingRatio, bool $maskable): string
+    {
+        $src = @imagecreatefrompng($sourcePath);
+        if ($src === false) {
+            return $this->renderFallbackIconPng($size, max(0.16, $paddingRatio));
+        }
+
+        $srcW = imagesx($src);
+        $srcH = imagesy($src);
+
+        $dst = imagecreatetruecolor($size, $size);
+        imagealphablending($dst, false);
+        imagesavealpha($dst, true);
+
+        if ($maskable) {
+            $bg = imagecolorallocatealpha($dst, 255, 255, 255, 0);
+        } else {
+            $bg = imagecolorallocatealpha($dst, 0, 0, 0, 127);
+        }
+        imagefilledrectangle($dst, 0, 0, $size, $size, $bg);
+        imagealphablending($dst, true);
+
+        $pad = (int) round($size * $paddingRatio);
+        $targetBox = max(1, $size - (2 * $pad));
+        imagecopyresampled($dst, $src, $pad, $pad, 0, 0, $targetBox, $targetBox, $srcW, $srcH);
+
+        ob_start();
+        imagepng($dst, null, 9);
+        $binary = (string) ob_get_clean();
+
+        imagedestroy($src);
+        imagedestroy($dst);
+
+        return $binary;
+    }
+
+    /**
+     * @param  list<array{size: int, data: string}>  $entries
+     */
+    private function buildIcoBinary(array $entries): string
+    {
+        $count = count($entries);
+        // ICONDIR header: reserved (2B), type=1 (2B), count (2B)
+        $header = pack('vvv', 0, 1, $count);
+        $directory = '';
+        $body = '';
+        $offset = 6 + ($count * 16);
+
+        foreach ($entries as $entry) {
+            $dim = $entry['size'] >= 256 ? 0 : $entry['size'];
+            $len = strlen($entry['data']);
+            // ICONDIRENTRY: width, height, colors, reserved, planes, bpp, size(4B), offset(4B)
+            $directory .= pack('CCCCvvVV', $dim, $dim, 0, 0, 1, 32, $len, $offset);
+            $body .= $entry['data'];
+            $offset += $len;
+        }
+
+        return $header.$directory.$body;
+    }
+
+    private function renderFallbackIconPng(int $size, float $paddingRatio): string
     {
         $img = imagecreatetruecolor($size, $size);
         imagealphablending($img, true);
         imagesavealpha($img, true);
 
-        // Nền #2563EB (Work App Brand Primary)
         $brandBlue = imagecolorallocate($img, 37, 99, 235);
         $accentSky = imagecolorallocate($img, 59, 130, 246);
         $white = imagecolorallocate($img, 255, 255, 255);
 
         imagefilledrectangle($img, 0, 0, $size, $size, $brandBlue);
 
-        // Vẽ khung bo nhẹ tượng trưng danh sách công việc
         $pad = (int) round($size * $paddingRatio);
         $boxSize = $size - (2 * $pad);
         $stroke = max(2, (int) round($size * 0.065));
@@ -62,7 +135,6 @@ class GeneratePwaIconsCommand extends Command
         imagesetthickness($img, $stroke);
         imagerectangle($img, $pad, $pad, $pad + $boxSize, $pad + $boxSize, $accentSky);
 
-        // Dấu tick trắng sắc nét ở trung tâm
         $x1 = (int) round($pad + $boxSize * 0.22);
         $y1 = (int) round($pad + $boxSize * 0.52);
         $x2 = (int) round($pad + $boxSize * 0.43);
