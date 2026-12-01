@@ -148,6 +148,12 @@
                     <span class="sidebar-label truncate">Lịch Sử Kế Hoạch</span>
                 </a>
 
+                <a href="{{ route('reports.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('reports.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="bar-chart-2" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Báo Cáo Hiệu Suất</span>
+                </a>
+
                 <a href="{{ route('trash.index') }}"
                    class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('trash.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
                     <x-icon name="trash-2" class="h-4 w-4 shrink-0" />
@@ -377,6 +383,10 @@
             <a href="{{ route('search.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="search" class="h-5 w-5 text-[#64748B]" />
                 <span>Tìm Kiếm</span>
+            </a>
+            <a href="{{ route('reports.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="bar-chart-2" class="h-5 w-5 text-[#64748B]" />
+                <span>Báo Cáo Hiệu Suất</span>
             </a>
             <a href="{{ route('projects.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="folder" class="h-5 w-5 text-[#64748B]" />

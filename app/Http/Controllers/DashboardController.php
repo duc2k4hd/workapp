@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Services\DashboardService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -28,5 +29,21 @@ class DashboardController extends Controller
             'statuses' => TaskStatus::cases(),
             'priorities' => TaskPriority::cases(),
         ]));
+    }
+
+    public function updateWidgets(Request $request): RedirectResponse
+    {
+        $submitted = $request->input('widgets', []);
+        $normalized = [];
+
+        foreach (DashboardService::DEFAULT_WIDGET_KEYS as $key) {
+            $normalized[$key] = ! empty($submitted[$key]);
+        }
+
+        $request->user()->getOrCreateSetting()->update([
+            'dashboard_widgets' => $normalized,
+        ]);
+
+        return back()->with('status', 'Đã cập nhật hiển thị widget Dashboard.');
     }
 }

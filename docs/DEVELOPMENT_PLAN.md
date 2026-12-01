@@ -68,11 +68,11 @@
 - **Test**: `CalendarAndSearchTest`, `TimeTrackingTest`, `NoteAndAttachmentTest` (62/62 tests toàn suite pass).
 
 ## Phase 8 — Reporting
-- [ ] Dashboard hoàn chỉnh (tùy chỉnh widget).
-- [ ] Báo cáo Ngày / Tuần / Tháng / Quý / Năm, hiệu suất dự án & mục tiêu, phát hiện việc trì hoãn nhiều lần.
-- [ ] Export Excel / CSV / JSON.
+- [x] Dashboard hoàn chỉnh (tùy chỉnh bật/tắt widget lưu vào `user_settings.dashboard_widgets`, tích hợp tuần/tháng/mục tiêu/thời gian tập trung).
+- [x] Báo cáo Ngày / Tuần / Tháng / Quý / Năm / Tùy chọn, so sánh kỳ trước, hiệu suất dự án & mục tiêu, phát hiện việc trì hoãn nhiều lần (`rollover_count` vs `delayed_days`).
+- [x] Export CSV (UTF-8 BOM + chống CSV formula injection) / Excel `.xlsx` (OOXML `ZipArchive`) / JSON.
 - **Dependency**: Phase 4, 5, 7.
-- **Test**: Report formula tests, Distinct counting tests, Export tests.
+- **Test**: `ReportAndExportTest`, `DashboardWidgetsTest` (65/65 tests toàn suite pass).
 
 ## Phase 9 — PWA và Mobile
 - [ ] Web App Manifest, PWA icons (`storage/app/public/pwa/`), Service Worker (static assets & offline shell, clear cache on logout).

@@ -4,18 +4,37 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\GoalStatus;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Models\Goal;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\DateTimeHelper;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class DashboardService
 {
+    /**
+     * @var list<string>
+     */
+    public const DEFAULT_WIDGET_KEYS = [
+        'weekly_progress',
+        'monthly_progress',
+        'goals',
+        'time_tracking',
+        'high_priority',
+        'overdue',
+        'repeated_delayed',
+    ];
+
     public function __construct(
         private readonly DailyPlanService $dailyPlanService,
+        private readonly WeeklyPlanService $weeklyPlanService,
+        private readonly MonthlyPlanService $monthlyPlanService,
+        private readonly TimeTrackingService $timeTrackingService,
     ) {}
 
     /**
@@ -25,9 +44,18 @@ class DashboardService
     {
         $nowApp = DateTimeHelper::nowInApp();
         $todayDate = $nowApp->toDateString();
+        $weekStart = $nowApp->startOfWeek(CarbonInterface::MONDAY);
+        $year = (int) $nowApp->year;
+        $month = (int) $nowApp->month;
 
         $todayPlan = $this->dailyPlanService->findByDate($user, $todayDate);
         $planStats = $this->dailyPlanService->computeStats($todayPlan);
+
+        $weeklyPlan = $this->weeklyPlanService->findByDate($user, $todayDate);
+        $weeklyStats = $this->weeklyPlanService->computeStats($user, $weekStart, $weeklyPlan);
+
+        $monthlyPlan = $this->monthlyPlanService->findByYearMonth($user, $year, $month);
+        $monthlyStats = $this->monthlyPlanService->computeStats($user, $year, $month, $monthlyPlan);
 
         $todayTasks = Task::query()
             ->where('user_id', $user->id)
@@ -74,6 +102,21 @@ class DashboardService
             ->limit(5)
             ->get();
 
+        $activeGoals = Goal::query()
+            ->where('user_id', $user->id)
+            ->where('status', GoalStatus::Active->value)
+            ->orderBy('target_date')
+            ->limit(4)
+            ->get(['id', 'title', 'horizon', 'progress_percent', 'target_date']);
+
+        $weekDailyTime = $this->timeTrackingService->dailyTotalsInRange(
+            $user,
+            $weekStart->toDateString(),
+            $weekStart->addDays(6)->toDateString()
+        );
+        $todayWorkedSeconds = $weekDailyTime[$todayDate] ?? 0;
+        $weekWorkedSeconds = array_sum($weekDailyTime);
+
         $inboxCount = Task::query()
             ->where('user_id', $user->id)
             ->inbox()
@@ -81,6 +124,7 @@ class DashboardService
             ->count();
 
         $todayStats = $this->computeTaskListStats($todayTasks);
+        $visibleWidgets = $this->resolveVisibleWidgets($user);
 
         return [
             'todayDate' => $todayDate,
@@ -88,6 +132,12 @@ class DashboardService
             'weekdayLabel' => ucfirst($nowApp->isoFormat('dddd')),
             'todayPlan' => $todayPlan,
             'planStats' => $planStats,
+            'weeklyStats' => $weeklyStats,
+            'monthlyStats' => $monthlyStats,
+            'activeGoals' => $activeGoals,
+            'todayWorkedSeconds' => $todayWorkedSeconds,
+            'weekWorkedSeconds' => $weekWorkedSeconds,
+            'activeTimeEntry' => $this->timeTrackingService->activeEntry($user),
             'todayTasks' => $todayTasks,
             'todayStats' => $todayStats,
             'overdueTasks' => $overdueTasks,
@@ -95,7 +145,29 @@ class DashboardService
             'rolledOverCount' => $rolledOverToday->count(),
             'repeatedDelayedTasks' => $repeatedDelayedTasks,
             'inboxCount' => $inboxCount,
+            'visibleWidgets' => $visibleWidgets,
         ];
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    public function resolveVisibleWidgets(User $user): array
+    {
+        $saved = $user->getOrCreateSetting()->dashboard_widgets;
+        $defaults = array_fill_keys(self::DEFAULT_WIDGET_KEYS, true);
+
+        if (! is_array($saved) || $saved === []) {
+            return $defaults;
+        }
+
+        foreach (self::DEFAULT_WIDGET_KEYS as $key) {
+            if (array_key_exists($key, $saved)) {
+                $defaults[$key] = (bool) $saved[$key];
+            }
+        }
+
+        return $defaults;
     }
 
     /**

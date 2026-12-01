@@ -1,19 +1,20 @@
 # Module Context: REPORT (Báo Cáo & Thống Kê)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 8)
-- **Mục tiêu**: Cung cấp số liệu hiệu suất trung thực, minh bạch công thức, không đếm trùng và hỗ trợ xuất dữ liệu.
-- **Phạm vi**: Báo cáo Ngày/Tuần/Tháng/Quý/Năm/Tùy chọn; lọc theo Dự án/Mục tiêu/Tag; phát hiện task bị trì hoãn nhiều lần; so sánh giữa các kỳ; xuất Excel/CSV/JSON.
+- **Trạng thái**: `[x] Đã triển khai và kiểm thử thành công` (Phase 8)
+- **Mục tiêu**: Cung cấp số liệu hiệu suất trung thực, minh bạch công thức, không đếm trùng và hỗ trợ xuất dữ liệu an toàn.
+- **Phạm vi**: Báo cáo Ngày/Tuần/Tháng/Quý/Năm/Tùy chọn; so sánh với kỳ trước; lọc theo Dự án/Mục tiêu/Tag; phát hiện task bị trì hoãn nhiều lần; xuất CSV (UTF-8 BOM) / Excel `.xlsx` (OOXML) / JSON.
 - **Business Rules**:
-  - Tỷ lệ hoàn thành kế hoạch ngày = `valid_completed / valid_total * 100%` (loại `cancelled` khỏi mẫu số, thống kê `cancelled` riêng).
-  - Ngày `valid_total === 0`: trả về `null` (hiển thị "Chưa có dữ liệu").
-  - Tổng hợp Tuần/Tháng/Quý/Năm dùng `COUNT(DISTINCT task_id)`, phân biệt số task duy nhất vs lượt xuất hiện kế hoạch vs lượt rollover.
-  - Dựa vào snapshot `daily_plan_tasks` cho lịch sử ngày cũ, không bị sai khi task được mở lại hoặc hoàn thành ở ngày mới.
-- **Data Model & Relationships**: Đọc từ `tasks`, `daily_plans`, `daily_plan_tasks`, `task_rollovers`, `time_entries`, `projects`, `goals`.
-- **Thành phần dự kiến**: `ReportController`, `ReportService`, `ExportService`.
-- **Luồng Frontend**: `Báo Cáo Hiệu Suất | Work App`, bộ lọc kỳ báo cáo, bảng số liệu rõ ràng, biểu đồ vừa đủ (không lạm dụng).
-- **Validation**: `start_date <= end_date`, format export in `csv|xlsx|json`.
+  - Tỷ lệ hoàn thành = `valid_completed / valid_total * 100%` (loại `cancelled` khỏi mẫu số, thống kê `cancelled` riêng).
+  - Kỳ/Ngày `valid_total === 0`: trả về `null` (hiển thị `"Chưa có dữ liệu"`).
+  - Tổng hợp dùng `COUNT(DISTINCT task_id)`, tách rõ chỉ số task duy nhất với số lượt xuất hiện trong kế hoạch ngày (`daily_plan_snapshot`) và lượt `rollover_events`.
+  - Dựa vào snapshot `daily_plan_tasks.end_of_day_status` cho chuỗi diễn biến từng ngày và lịch sử kế hoạch.
+  - Xuất CSV/XLSX chống CSV Formula Injection (escape prefix `=`/`+`/`-`/`@`).
+- **Data Model & Relationships**: Đọc từ `tasks`, `daily_plans`, `daily_plan_tasks`, `weekly_plan_tasks`, `task_rollovers`, `time_entries`, `projects`, `goals`.
+- **Routes**: `reports.index` (`GET /reports`), `reports.export` (`GET /reports/export`).
+- **Controllers & Services**: `ReportController`, `ReportService`, `ExportService`.
+- **Luồng Frontend**: `resources/views/reports/index.blade.php` (`Báo Cáo Hiệu Suất | Work App`) tích hợp Task Detail Drawer, bộ lọc kỳ báo cáo, 4 KPI card so sánh, bảng diễn biến theo ngày/tháng, hiệu suất dự án & mục tiêu, bảng cảnh báo trì hoãn.
+- **Validation**: `period in:day,week,month,quarter,year,custom`, `end_date >= start_date`, `format in:csv,xlsx,json`.
 - **Module phụ thuộc**: `TASK`, `DAILY_PLAN`, `WEEKLY_PLAN`, `MONTHLY_PLAN`, `ROLLOVER`, `TIME_TRACKING`.
-- **Edge cases**: Tuần giao 2 tháng/2 năm, kế hoạch rỗng, task mở lại sau khi ngày đã đóng, time entry qua nửa đêm.
-- **Test cases**: Công thức tỷ lệ, kế hoạch rỗng, loại `cancelled`, `COUNT(DISTINCT task_id)`, xuất CSV/JSON đúng dữ liệu.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+- **Test cases**: `ReportAndExportTest` (công thức loại `cancelled`, `valid_total=0` trả null, `DISTINCT task_id`, tách `rollover_count` vs `delayed_days`, xuất CSV BOM + chống injection, JSON, XLSX `ZipArchive`).
+- **Đã hoàn thành**: Toàn bộ module Report & Export. **Chưa hoàn thành**: Không.
 - **Known issues**: Chưa có.

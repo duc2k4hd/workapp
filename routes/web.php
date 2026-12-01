@@ -16,6 +16,7 @@ use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RecurringRuleController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RolloverController;
 use App\Http\Controllers\SavedFilterController;
 use App\Http\Controllers\SearchController;
@@ -45,6 +46,7 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/dashboard/widgets', [DashboardController::class, 'updateWidgets'])->name('dashboard.widgets');
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::prefix('daily-plan')->name('daily-plan.')->group(function (): void {
@@ -183,6 +185,11 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/', [AttachmentController::class, 'store'])->name('store');
         Route::get('/{attachment}/download', [AttachmentController::class, 'download'])->name('download');
         Route::delete('/{attachment}', [AttachmentController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('reports')->name('reports.')->group(function (): void {
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('/export', [ReportController::class, 'export'])->name('export');
     });
 
     Route::prefix('checklists')->name('checklists.')->group(function (): void {

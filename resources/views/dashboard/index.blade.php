@@ -18,6 +18,19 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                <button type="button"
+                        data-open-overlay="dashboard-widgets-modal"
+                        class="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer">
+                    <x-icon name="sliders" class="h-4 w-4" />
+                    <span>Tùy chỉnh widget</span>
+                </button>
+
+                <a href="{{ route('reports.index') }}"
+                   class="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                    <x-icon name="bar-chart-2" class="h-4 w-4 text-[#64748B]" />
+                    <span>Báo cáo</span>
+                </a>
+
                 <a href="{{ route('daily-plan.index') }}"
                    class="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-[#E2E8F0] bg-white px-3 text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                     <x-icon name="calendar" class="h-4 w-4 text-[#2563EB]" />
@@ -74,6 +87,58 @@
             </div>
         </div>
 
+        {{-- Customizable Productivity Widgets --}}
+        @if (($visibleWidgets['weekly_progress'] ?? true) || ($visibleWidgets['monthly_progress'] ?? true) || ($visibleWidgets['time_tracking'] ?? true))
+            <div class="grid gap-3 md:grid-cols-3">
+                @if ($visibleWidgets['weekly_progress'] ?? true)
+                    <a href="{{ route('weekly-plan.index') }}" class="block rounded-[6px] border border-[#E2E8F0] bg-white p-3.5 transition-colors hover:border-[#CBD5E1]">
+                        <div class="flex items-center justify-between text-[12.5px]">
+                            <span class="font-medium text-[#64748B]">Tiến độ tuần này</span>
+                            <span class="font-semibold text-[#0F172A]">
+                                {{ $weeklyStats['completion_rate'] !== null ? $weeklyStats['completion_rate'].'%' : 'Chưa có dữ liệu' }}
+                            </span>
+                        </div>
+                        <x-progress-bar :value="$weeklyStats['completion_rate'] ?? 0" class="mt-2" />
+                        <p class="mt-2 text-[11.5px] text-[#64748B]">
+                            {{ $weeklyStats['completed_count'] }} / {{ $weeklyStats['valid_total'] }} việc duy nhất hoàn thành
+                        </p>
+                    </a>
+                @endif
+
+                @if ($visibleWidgets['monthly_progress'] ?? true)
+                    <a href="{{ route('monthly-plan.index') }}" class="block rounded-[6px] border border-[#E2E8F0] bg-white p-3.5 transition-colors hover:border-[#CBD5E1]">
+                        <div class="flex items-center justify-between text-[12.5px]">
+                            <span class="font-medium text-[#64748B]">Tiến độ tháng này</span>
+                            <span class="font-semibold text-[#0F172A]">
+                                {{ $monthlyStats['completion_rate'] !== null ? $monthlyStats['completion_rate'].'%' : 'Chưa có dữ liệu' }}
+                            </span>
+                        </div>
+                        <x-progress-bar :value="$monthlyStats['completion_rate'] ?? 0" class="mt-2" />
+                        <p class="mt-2 text-[11.5px] text-[#64748B]">
+                            {{ $monthlyStats['completed_count'] }} / {{ $monthlyStats['valid_total'] }} việc duy nhất hoàn thành
+                        </p>
+                    </a>
+                @endif
+
+                @if ($visibleWidgets['time_tracking'] ?? true)
+                    <a href="{{ route('focus.index') }}" class="block rounded-[6px] border border-[#E2E8F0] bg-white p-3.5 transition-colors hover:border-[#CBD5E1]">
+                        <div class="flex items-center justify-between text-[12.5px]">
+                            <span class="font-medium text-[#64748B]">Thời gian tập trung</span>
+                            <span class="rounded-full px-2 py-0.5 text-[11px] font-medium {{ $activeTimeEntry ? 'bg-blue-50 text-[#2563EB]' : 'bg-[#F8FAFC] text-[#64748B]' }}">
+                                {{ $activeTimeEntry ? 'Đang chạy' : 'Sẵn sàng' }}
+                            </span>
+                        </div>
+                        <p class="mt-1.5 text-[18px] font-semibold tabular-nums text-[#0F172A]">
+                            {{ (int) floor($todayWorkedSeconds / 3600) }}g {{ (int) floor(($todayWorkedSeconds % 3600) / 60) }}p hôm nay
+                        </p>
+                        <p class="mt-1 text-[11.5px] text-[#64748B]">
+                            Tổng tuần: {{ (int) floor($weekWorkedSeconds / 3600) }}g {{ (int) floor(($weekWorkedSeconds % 3600) / 60) }}p
+                        </p>
+                    </a>
+                @endif
+            </div>
+        @endif
+
         <div class="grid gap-5 lg:grid-cols-3">
             {{-- Main Column: Today's Tasks --}}
             <div class="space-y-3 lg:col-span-2">
@@ -112,32 +177,54 @@
                 @endif
             </div>
 
-            {{-- Right Column: Overdue, High Priority & Repeated Delay --}}
+            {{-- Right Column: Overdue, High Priority, Goals & Repeated Delay --}}
             <div class="space-y-4">
-                <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-3.5">
-                    <div class="mb-2.5 flex items-center justify-between">
-                        <h3 class="text-[13.5px] font-semibold text-[#0F172A]">Ưu tiên cao (P1 / P2)</h3>
-                        <x-badge variant="warning">{{ $highPriorityTasks->count() }}</x-badge>
-                    </div>
-                    @if ($highPriorityTasks->isEmpty())
-                        <p class="text-[12.5px] text-[#64748B]">Không có công việc P1/P2 tồn đọng.</p>
-                    @else
-                        <div class="space-y-1.5">
-                            @foreach ($highPriorityTasks as $task)
-                                <button type="button"
-                                        data-open-task="{{ $task->id }}"
-                                        class="flex w-full items-center justify-between gap-2 rounded-[5px] border border-[#E2E8F0] px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[#F8FAFC] cursor-pointer">
-                                    <span class="truncate font-medium text-[#0F172A]">{{ $task->title }}</span>
-                                    <span class="shrink-0 font-semibold {{ $task->priority === \App\Enums\TaskPriority::P1 ? 'text-[#DC2626]' : 'text-[#D97706]' }}">
-                                        {{ $task->priority->value }}
-                                    </span>
-                                </button>
+                @if ($visibleWidgets['high_priority'] ?? true)
+                    <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-3.5">
+                        <div class="mb-2.5 flex items-center justify-between">
+                            <h3 class="text-[13.5px] font-semibold text-[#0F172A]">Ưu tiên cao (P1 / P2)</h3>
+                            <x-badge variant="warning">{{ $highPriorityTasks->count() }}</x-badge>
+                        </div>
+                        @if ($highPriorityTasks->isEmpty())
+                            <p class="text-[12.5px] text-[#64748B]">Không có công việc P1/P2 tồn đọng.</p>
+                        @else
+                            <div class="space-y-1.5">
+                                @foreach ($highPriorityTasks as $task)
+                                    <button type="button"
+                                            data-open-task="{{ $task->id }}"
+                                            class="flex w-full items-center justify-between gap-2 rounded-[5px] border border-[#E2E8F0] px-2.5 py-1.5 text-left text-[12.5px] hover:bg-[#F8FAFC] cursor-pointer">
+                                        <span class="truncate font-medium text-[#0F172A]">{{ $task->title }}</span>
+                                        <span class="shrink-0 font-semibold {{ $task->priority === \App\Enums\TaskPriority::P1 ? 'text-[#DC2626]' : 'text-[#D97706]' }}">
+                                            {{ $task->priority->value }}
+                                        </span>
+                                    </button>
+                                @endforeach
+                            </div>
+                        @endif
+                    </section>
+                @endif
+
+                @if (($visibleWidgets['goals'] ?? true) && $activeGoals->isNotEmpty())
+                    <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-3.5">
+                        <div class="mb-2.5 flex items-center justify-between">
+                            <h3 class="text-[13.5px] font-semibold text-[#0F172A]">Mục tiêu đang theo đuổi</h3>
+                            <a href="{{ route('goals.index') }}" class="text-[12px] font-medium text-[#2563EB] hover:underline">Tất cả</a>
+                        </div>
+                        <div class="space-y-2.5">
+                            @foreach ($activeGoals as $goal)
+                                <a href="{{ route('goals.show', $goal) }}" class="block rounded-[5px] border border-[#E2E8F0] p-2 hover:bg-[#F8FAFC]">
+                                    <div class="flex items-center justify-between gap-2 text-[12.5px]">
+                                        <span class="truncate font-medium text-[#0F172A]">{{ $goal->title }}</span>
+                                        <span class="shrink-0 font-semibold text-[#2563EB]">{{ $goal->progress_percent }}%</span>
+                                    </div>
+                                    <x-progress-bar :value="$goal->progress_percent" class="mt-1.5" />
+                                </a>
                             @endforeach
                         </div>
-                    @endif
-                </section>
+                    </section>
+                @endif
 
-                @if ($overdueTasks->isNotEmpty())
+                @if (($visibleWidgets['overdue'] ?? true) && $overdueTasks->isNotEmpty())
                     <section class="rounded-[6px] border border-red-200 bg-red-50/40 p-3.5">
                         <div class="mb-2.5 flex items-center justify-between">
                             <h3 class="text-[13.5px] font-semibold text-[#DC2626]">Quá hạn cần xử lý</h3>
@@ -158,7 +245,7 @@
                     </section>
                 @endif
 
-                @if ($repeatedDelayedTasks->isNotEmpty())
+                @if (($visibleWidgets['repeated_delayed'] ?? true) && $repeatedDelayedTasks->isNotEmpty())
                     <section class="rounded-[6px] border border-amber-200 bg-amber-50/40 p-3.5">
                         <h3 class="mb-2 text-[13.5px] font-semibold text-[#D97706]">Trì hoãn nhiều lần</h3>
                         <div class="space-y-1.5">
@@ -176,6 +263,39 @@
             </div>
         </div>
     </div>
+
+    <x-modal id="dashboard-widgets-modal" title="Tùy chỉnh widget Dashboard" maxWidth="max-w-md">
+        @php
+            $widgetLabels = [
+                'weekly_progress' => 'Tiến độ tuần này',
+                'monthly_progress' => 'Tiến độ tháng này',
+                'time_tracking' => 'Thời gian tập trung (Timer / Pomodoro)',
+                'high_priority' => 'Công việc ưu tiên cao (P1 / P2)',
+                'goals' => 'Mục tiêu đang theo đuổi',
+                'overdue' => 'Công việc quá hạn',
+                'repeated_delayed' => 'Cảnh báo công việc trì hoãn nhiều lần',
+            ];
+        @endphp
+        <form method="POST" action="{{ route('dashboard.widgets') }}" class="space-y-3">
+            @csrf
+            <div class="space-y-2">
+                @foreach ($widgetLabels as $wKey => $wLabel)
+                    <label class="flex cursor-pointer items-center justify-between rounded-[6px] border border-[#E2E8F0] px-3 py-2 text-[13px] hover:bg-[#F8FAFC]">
+                        <span class="text-[#0F172A]">{{ $wLabel }}</span>
+                        <input type="checkbox"
+                               name="widgets[{{ $wKey }}]"
+                               value="1"
+                               @checked($visibleWidgets[$wKey] ?? true)
+                               class="h-4 w-4 rounded border-[#CBD5E1] text-[#2563EB]">
+                    </label>
+                @endforeach
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <x-button variant="secondary" data-close-overlay="dashboard-widgets-modal">Hủy</x-button>
+                <x-button type="submit">Lưu hiển thị</x-button>
+            </div>
+        </form>
+    </x-modal>
 
     @include('tasks._detail-drawer')
 </x-app-layout>
