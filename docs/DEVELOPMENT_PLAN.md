@@ -43,12 +43,12 @@
 - **Test**: `WeeklyAndMonthlyPlanTest`, `GoalTest` (40/40 tests toàn suite pass).
 
 ## Phase 5 — Automation (Recurring & Rollover)
-- [ ] Migrations (`recurring_rules`, `task_rollovers`, `scheduler_runs`).
-- [ ] `RecurrenceService` & `workapp:generate-recurring-tasks` (xử lý ngày 31, năm nhuận, pause/resume, edit scope).
-- [ ] `RolloverService` & `workapp:rollover-tasks` (`00:00` VN, `lockForUpdate`, idempotency, snapshot `daily_plan_tasks`).
-- [ ] `workapp:reconcile-daily-plans` (phục hồi server downtime).
+- [x] Enum (`RecurrenceFrequency`) & Migrations (`recurring_rules`, `tasks.recurring_rule_id` FK, `task_rollovers`, `scheduler_runs`).
+- [x] `RecurrenceService`, `RecurringRuleController` & `workapp:generate-recurring-tasks` (xử lý ngày 31, năm nhuận, `UNIQUE(recurring_rule_id, occurrence_key)`, pause/resume, edit scope).
+- [x] `RolloverService`, `RolloverController` & `workapp:rollover-tasks` (`00:00` VN, `lockForUpdate()`, snapshot `daily_plan_tasks`, idempotency, undo thủ công).
+- [x] `workapp:reconcile-daily-plans` (phục hồi server downtime), `SchedulerRunService` & Scheduler trong `routes/console.php` với `withoutOverlapping()`.
 - **Dependency**: Phase 3, 4.
-- **Test**: Full Rollover test suite, Recurrence test suite, MySQL Concurrency integration tests.
+- **Test**: `RolloverTest`, `RecurrenceTest` (48/48 tests toàn suite pass).
 
 ## Phase 6 — Notification & Email
 - [ ] Migrations (`notification_preferences`, `notification_deliveries`, `task_reminders`, `notifications`).

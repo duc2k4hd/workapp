@@ -11,6 +11,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\MonthlyPlanController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\RecurringRuleController;
+use App\Http\Controllers\RolloverController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TaskController;
@@ -83,6 +85,21 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/milestones/{milestone}', [GoalController::class, 'destroyMilestone'])->name('milestones.destroy');
         Route::post('/{goal}/tasks', [GoalController::class, 'attachTask'])->name('tasks.attach');
         Route::delete('/{goal}/tasks/{task}', [GoalController::class, 'detachTask'])->name('tasks.detach');
+    });
+
+    Route::prefix('recurring-tasks')->name('recurring-tasks.')->group(function (): void {
+        Route::get('/', [RecurringRuleController::class, 'index'])->name('index');
+        Route::post('/', [RecurringRuleController::class, 'store'])->name('store');
+        Route::put('/{recurringRule}', [RecurringRuleController::class, 'update'])->name('update');
+        Route::patch('/{recurringRule}/toggle-pause', [RecurringRuleController::class, 'togglePause'])->name('toggle-pause');
+        Route::post('/{recurringRule}/generate-now', [RecurringRuleController::class, 'generateNow'])->name('generate-now');
+        Route::delete('/{recurringRule}', [RecurringRuleController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('rollover')->name('rollover.')->group(function (): void {
+        Route::post('/day', [RolloverController::class, 'rolloverDay'])->name('day');
+        Route::post('/tasks/{task}', [RolloverController::class, 'rolloverTask'])->name('task');
+        Route::delete('/{rollover}/undo', [RolloverController::class, 'undo'])->name('undo');
     });
 
     Route::prefix('tasks')->name('tasks.')->group(function (): void {

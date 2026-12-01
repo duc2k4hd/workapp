@@ -7,8 +7,8 @@
 - **Phase 1 — Foundation**: [x] Đã triển khai và kiểm thử thành công (21 tests / 119 assertions pass).
 - **Phase 2 — Core Task Management**: [x] Đã triển khai và kiểm thử thành công (31 tests / 235 assertions pass).
 - **Phase 3 — Daily Planning**: [x] Đã triển khai và kiểm thử thành công (35 tests / 279 assertions pass).
-- **Phase 4 — Weekly, Monthly và Goals**: [x] Đã triển khai và kiểm thử thành công (40 tests / 343 assertions pass; Vite build tại `public/assets/build`).
-- **Phase 5 — Automation**: [ ] Chưa triển khai.
+- **Phase 4 — Weekly, Monthly và Goals**: [x] Đã triển khai và kiểm thử thành công (40 tests / 343 assertions pass).
+- **Phase 5 — Automation**: [x] Đã triển khai và kiểm thử thành công (48 tests / 411 assertions pass; Vite build tại `public/assets/build`).
 - **Phase 6 — Notification & Email**: [ ] Chưa triển khai.
 - **Phase 7 — Productivity**: [ ] Chưa triển khai.
 - **Phase 8 — Reporting**: [ ] Chưa triển khai.
@@ -17,8 +17,8 @@
 - **Phase 11 — Production**: [ ] Chưa triển khai.
 
 ## Chi tiết bước tiếp theo
-1. Bắt đầu **Phase 5 — Automation**:
-   - Tạo `RecurrenceFrequency` Enum và migrations cho `recurring_rules`, `task_rollovers`, `scheduler_runs`.
-   - Triển khai `RecurrenceService` & command `workapp:generate-recurring-tasks` (xử lý ngày 31 `skip`/`last_day`, năm nhuận, `UNIQUE(recurring_rule_id, occurrence_key)`, pause/resume, edit scope).
-   - Triển khai `RolloverService`, `workapp:rollover-tasks` (`00:00` Asia/Ho_Chi_Minh, `lockForUpdate()`, snapshot `daily_plan_tasks`, idempotent, undo thủ công) và `workapp:reconcile-daily-plans` (phục hồi khi server downtime).
-   - Đăng ký lịch trong `routes/console.php` với `withoutOverlapping()` và viết bộ test toàn diện (kể cả concurrency & downtime).
+1. Bắt đầu **Phase 6 — Notification & Email**:
+   - Tạo migrations cho `notifications`, `notification_preferences`, `notification_deliveries`, `task_reminders`.
+   - Xây dựng email templates responsive tiếng Việt (`https://workapp.id.vn`, text fallback, escape an toàn).
+   - Triển khai `NotificationDispatcher` (transactional delivery log + `UNIQUE(idempotency_key)` + `DB::afterCommit()`), `SendDailyPlanRemindersCommand` (`08:00`), `SendDailyIncompleteReportsCommand` (`22:00`), `ProcessRemindersCommand`, `ReconcileNotificationsCommand`.
+   - Xây dựng Trung tâm thông báo (`/notifications`), nút gửi email thử trong Settings & kiểm thử toàn diện với `Mail::fake` / `Queue::fake`.

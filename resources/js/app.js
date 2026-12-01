@@ -571,6 +571,7 @@ const WorkApp = {
 
         this.renderDrawerChecklists(task.checklists || []);
         this.renderDrawerSubtasks(task.subtasks || []);
+        this.renderDrawerRollovers(task.rollovers || []);
         this.renderDrawerActivities(task.activities || []);
     },
 
@@ -698,6 +699,49 @@ const WorkApp = {
             btn.appendChild(title);
             btn.appendChild(badge);
             listEl.appendChild(btn);
+        });
+    },
+
+    renderDrawerRollovers(rollovers) {
+        const section = document.getElementById('drawer-rollovers-section');
+        const listEl = document.getElementById('drawer-rollovers-list');
+        if (!section || !listEl) {
+            return;
+        }
+        listEl.innerHTML = '';
+        section.classList.toggle('hidden', rollovers.length === 0);
+
+        rollovers.forEach((r, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5';
+
+            const info = document.createElement('span');
+            info.textContent = `${r.from_date_formatted} → ${r.to_date_formatted} (${r.trigger_type})`;
+            row.appendChild(info);
+
+            if (idx === 0) {
+                const undoForm = document.createElement('form');
+                undoForm.method = 'POST';
+                undoForm.action = `/rollover/${r.id}/undo`;
+                const csrf = document.createElement('input');
+                csrf.type = 'hidden';
+                csrf.name = '_token';
+                csrf.value = this.csrfToken();
+                const method = document.createElement('input');
+                method.type = 'hidden';
+                method.name = '_method';
+                method.value = 'DELETE';
+                const btn = document.createElement('button');
+                btn.type = 'submit';
+                btn.className = 'font-medium text-[#2563EB] hover:underline cursor-pointer';
+                btn.textContent = 'Hoàn tác';
+                undoForm.appendChild(csrf);
+                undoForm.appendChild(method);
+                undoForm.appendChild(btn);
+                row.appendChild(undoForm);
+            }
+
+            listEl.appendChild(row);
         });
     },
 

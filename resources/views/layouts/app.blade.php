@@ -96,6 +96,12 @@
                     <span class="sidebar-label truncate">Quá Hạn</span>
                 </a>
 
+                <a href="{{ route('recurring-tasks.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('recurring-tasks.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="rotate-ccw" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Công Việc Định Kỳ</span>
+                </a>
+
                 <p class="sidebar-section-title px-2.5 pt-4 pb-1 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
                     Tổ chức
                 </p>
@@ -300,6 +306,10 @@
             <a href="{{ route('monthly-plan.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="calendar" class="h-5 w-5 text-[#64748B]" />
                 <span>Kế Hoạch Tháng</span>
+            </a>
+            <a href="{{ route('recurring-tasks.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="rotate-ccw" class="h-5 w-5 text-[#64748B]" />
+                <span>Công Việc Định Kỳ</span>
             </a>
             <a href="{{ route('daily-plan.history') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="calendar-days" class="h-5 w-5 text-[#64748B]" />

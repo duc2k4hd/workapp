@@ -99,6 +99,14 @@ class User extends Authenticatable
         return $this->hasMany(Goal::class);
     }
 
+    /**
+     * @return HasMany<RecurringRule, $this>
+     */
+    public function recurringRules(): HasMany
+    {
+        return $this->hasMany(RecurringRule::class);
+    }
+
     public function getOrCreateSetting(): UserSetting
     {
         return $this->setting()->firstOrCreate(

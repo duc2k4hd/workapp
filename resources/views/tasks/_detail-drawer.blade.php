@@ -157,6 +157,12 @@
                 </form>
             </section>
 
+            {{-- Rollover History Section --}}
+            <section id="drawer-rollovers-section" class="hidden border-t border-[#E2E8F0] pt-4">
+                <h3 class="mb-2 text-[13.5px] font-semibold text-[#0F172A]">Lịch sử chuyển ngày</h3>
+                <div id="drawer-rollovers-list" class="space-y-1.5 text-[12px] text-[#64748B]"></div>
+            </section>
+
             {{-- Activity History Section --}}
             <section class="border-t border-[#E2E8F0] pt-4">
                 <h3 class="mb-2 text-[13.5px] font-semibold text-[#0F172A]">Lịch sử hoạt động</h3>

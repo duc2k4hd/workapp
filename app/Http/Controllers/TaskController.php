@@ -103,6 +103,7 @@ class TaskController extends Controller
             'tags:id,name,color',
             'checklists',
             'subtasks' => fn ($q) => $q->withCount('checklists'),
+            'rollovers' => fn ($q) => $q->limit(15),
             'activities' => fn ($q) => $q->limit(25),
         ]);
 
@@ -462,6 +463,14 @@ class TaskController extends Controller
                     'action' => $act->action,
                     'actor_type' => $act->actor_type,
                     'created_at_formatted' => DateTimeHelper::formatDateTime($act->created_at),
+                ])->values()->all()
+                : [],
+            'rollovers' => $task->relationLoaded('rollovers')
+                ? $task->rollovers->map(fn ($r): array => [
+                    'id' => $r->id,
+                    'from_date_formatted' => DateTimeHelper::formatDate($r->from_date),
+                    'to_date_formatted' => DateTimeHelper::formatDate($r->to_date),
+                    'trigger_type' => $r->trigger_type,
                 ])->values()->all()
                 : [],
         ];

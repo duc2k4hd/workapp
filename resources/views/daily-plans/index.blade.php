@@ -76,6 +76,11 @@
                 @endif
 
                 @if ($plan !== null && $plan->status !== \App\Enums\PlanStatus::Closed)
+                    <form method="POST" action="{{ route('rollover.day') }}">
+                        @csrf
+                        <input type="hidden" name="from_date" value="{{ $dateStr }}">
+                        <x-button type="submit" variant="secondary" size="sm">Chuyển việc chưa xong sang ngày mai</x-button>
+                    </form>
                     <x-button variant="secondary" size="sm" data-open-overlay="daily-plan-close-modal">
                         Tổng kết cuối ngày
                     </x-button>

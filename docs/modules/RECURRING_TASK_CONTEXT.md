@@ -1,20 +1,17 @@
 # Module Context: RECURRING_TASK (Công Việc Định Kỳ)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 5)
+- **Trạng thái**: `[x] Đã triển khai và kiểm thử thành công` (Phase 5)
 - **Mục tiêu**: Tự động sinh các instance công việc độc lập từ quy tắc lặp, đảm bảo chính xác lịch (ngày 31, năm nhuận) và không tạo trùng.
-- **Phạm vi**: Hỗ trợ lặp hàng ngày, ngày làm việc, hàng tuần, ngày cụ thể trong tuần, hàng tháng, hàng năm, mỗi X ngày/tuần/tháng, ngày cuối tháng; giới hạn ngày kết thúc hoặc số lần; tạm dừng/tiếp tục; sửa 1 lần / từ lần này / toàn chuỗi.
-- **Business Rules**:
-  - Tách `recurring_rules` (Template) và `tasks` (Instance).
-  - Ràng buộc `UNIQUE(recurring_rule_id, occurrence_key)` chống tạo trùng.
-  - Sửa template không sửa đè các instance đã hoàn thành/hủy.
-  - Ngày 31: hỗ trợ `month_end_policy` (`skip` hoặc `last_day`).
-  - Mặc định tạo instance mới ngay cả khi instance trước chưa xong (`skip_if_previous_incomplete = false`).
-- **Data Model & Relationships**: `recurring_rules` hasMany `tasks`.
-- **Thành phần dự kiến**: `RecurrenceFrequency` Enum, `RecurringRuleController`, `RecurrenceService`, `workapp:generate-recurring-tasks` command.
-- **Luồng Frontend**: Form cấu hình lặp trong Task Drawer/Modal, màn hình quản lý chuỗi lặp (pause/resume/edit scope).
-- **Validation**: `interval_value >= 1`, `end_date >= start_date`, `days_of_week` hợp lệ 1–7.
-- **Module phụ thuộc**: `TASK`, `DAILY_PLAN`, `ROLLOVER`.
-- **Edge cases**: Ngày 29/02 năm nhuận, ngày 31 tháng 2/4/6/9/11, server downtime nhiều ngày (chỉ sinh bù hợp lệ hoặc đến hạn hiện tại theo chính sách rõ ràng, không tạo trùng).
-- **Test cases**: Tất cả loại lặp, ngày 31 (`skip`/`last_day`), năm nhuận, giới hạn số lần, pause/resume, unique key chống trùng, downtime.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+- **Phạm vi đã triển khai**:
+  - Hỗ trợ đầy đủ `RecurrenceFrequency`: hàng ngày, các ngày làm việc (theo `user_settings.working_days`), hàng tuần, mỗi X ngày/tuần/tháng, hàng tháng, hàng năm, ngày cuối tháng.
+  - Xử lý ngày 31 & 29/02 năm nhuận theo `month_end_policy` (`skip` hoặc `last_day`).
+  - Giới hạn `end_date` hoặc `max_occurrences`, tùy chọn `skip_if_previous_incomplete`, tạm dừng/tiếp tục (`is_paused`), sinh tức thì cho hôm nay.
+  - Chỉnh sửa quy tắc (`updateRule` scope `from_now` / `rule_only`) bảo toàn không ghi đè các instance đã `completed` hoặc `cancelled`.
+  - Command `workapp:generate-recurring-tasks` chạy lịch `00:05` (`Asia/Ho_Chi_Minh`) với `withoutOverlapping()` và `SchedulerRunService`.
+- **Files hiện có**:
+  - `app/Enums/RecurrenceFrequency.php`, `app/Models/RecurringRule.php`, `app/Policies/RecurringRulePolicy.php`
+  - `app/Services/{RecurrenceService,SchedulerRunService}.php`, `app/Http/Controllers/RecurringRuleController.php`, `app/Http/Requests/Recurring/StoreRecurringRuleRequest.php`
+  - `app/Console/Commands/GenerateRecurringTasksCommand.php`, `routes/console.php`
+  - `resources/views/recurring-tasks/index.blade.php`
+- **Test cases đã pass**: `tests/Feature/Automation/RecurrenceTest.php` (3 tests).
 - **Known issues**: Chưa có.

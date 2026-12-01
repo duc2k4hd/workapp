@@ -99,6 +99,22 @@ class Task extends Model
     }
 
     /**
+     * @return BelongsTo<RecurringRule, $this>
+     */
+    public function recurringRule(): BelongsTo
+    {
+        return $this->belongsTo(RecurringRule::class);
+    }
+
+    /**
+     * @return HasMany<TaskRollover, $this>
+     */
+    public function rollovers(): HasMany
+    {
+        return $this->hasMany(TaskRollover::class)->orderByDesc('to_date')->orderByDesc('id');
+    }
+
+    /**
      * @return BelongsTo<Task, $this>
      */
     public function parent(): BelongsTo
