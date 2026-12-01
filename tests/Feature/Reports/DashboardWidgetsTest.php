@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Reports;
 
 use App\Enums\GoalHorizon;
+use App\Enums\GoalProgressMode;
 use App\Enums\GoalStatus;
 use App\Models\Goal;
 use App\Models\TimeEntry;
@@ -27,7 +28,8 @@ class DashboardWidgetsTest extends TestCase
             'title' => 'Đạt 95% hiệu suất Q4',
             'horizon' => GoalHorizon::Quarterly,
             'status' => GoalStatus::Active,
-            'progress_percent' => 60,
+            'progress_mode' => GoalProgressMode::Manual,
+            'manual_progress' => 60,
         ]);
 
         $nowApp = DateTimeHelper::nowInApp();

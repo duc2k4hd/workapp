@@ -105,9 +105,10 @@ class DashboardService
         $activeGoals = Goal::query()
             ->where('user_id', $user->id)
             ->where('status', GoalStatus::Active->value)
-            ->orderBy('target_date')
+            ->with('tasks:id,goal_id,status')
+            ->orderBy('deadline')
             ->limit(4)
-            ->get(['id', 'title', 'horizon', 'progress_percent', 'target_date']);
+            ->get(['id', 'title', 'horizon', 'progress_mode', 'target_value', 'current_value', 'manual_progress', 'deadline']);
 
         $weekDailyTime = $this->timeTrackingService->dailyTotalsInRange(
             $user,

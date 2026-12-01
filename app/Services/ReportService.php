@@ -363,8 +363,9 @@ class ReportService
     {
         $goals = Goal::query()
             ->where('user_id', $user->id)
+            ->with('tasks:id,goal_id,status')
             ->orderBy('title')
-            ->get(['id', 'title', 'horizon', 'progress_percent']);
+            ->get(['id', 'title', 'horizon', 'progress_mode', 'target_value', 'current_value', 'manual_progress']);
 
         $tasksByGoal = $tasks->whereNotNull('goal_id')->groupBy('goal_id');
 
@@ -379,7 +380,7 @@ class ReportService
                 'id' => $goal->id,
                 'title' => $goal->title,
                 'horizon_label' => $goal->horizon->label(),
-                'progress_percent' => $goal->progress_percent,
+                'progress_percent' => $goal->progressPercent(),
                 'tasks_total' => $group->count(),
                 'tasks_completed' => $completed,
                 'completion_rate' => $validTotal > 0 ? round(($completed / $validTotal) * 100, 1) : null,

@@ -212,12 +212,15 @@
                         </div>
                         <div class="space-y-2.5">
                             @foreach ($activeGoals as $goal)
+                                @php
+                                    $goalProgress = $goal->progressPercent();
+                                @endphp
                                 <a href="{{ route('goals.show', $goal) }}" class="block rounded-[5px] border border-[#E2E8F0] p-2 hover:bg-[#F8FAFC]">
                                     <div class="flex items-center justify-between gap-2 text-[12.5px]">
                                         <span class="truncate font-medium text-[#0F172A]">{{ $goal->title }}</span>
-                                        <span class="shrink-0 font-semibold text-[#2563EB]">{{ $goal->progress_percent }}%</span>
+                                        <span class="shrink-0 font-semibold text-[#2563EB]">{{ $goalProgress }}%</span>
                                     </div>
-                                    <x-progress-bar :value="$goal->progress_percent" class="mt-1.5" />
+                                    <x-progress-bar :value="$goalProgress" class="mt-1.5" />
                                 </a>
                             @endforeach
                         </div>
