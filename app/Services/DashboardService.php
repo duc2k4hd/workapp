@@ -57,10 +57,12 @@ class DashboardService
         $monthlyPlan = $this->monthlyPlanService->findByYearMonth($user, $year, $month);
         $monthlyStats = $this->monthlyPlanService->computeStats($user, $year, $month, $monthlyPlan);
 
-        $todayTasks = Task::query()
+        $todayTasksQuery = Task::query()
             ->where('user_id', $user->id)
-            ->notArchived()
-            ->whereDate('scheduled_date', $todayDate)
+            ->notArchived();
+        DateTimeHelper::whereDateEquals($todayTasksQuery, 'scheduled_date', $todayDate);
+
+        $todayTasks = $todayTasksQuery
             ->with(['project:id,name,color', 'tags:id,name,color'])
             ->withCount([
                 'checklists',
@@ -71,7 +73,8 @@ class DashboardService
             ->orderByDesc('is_pinned')
             ->orderBy('sort_order')
             ->orderBy('id')
-            ->get();
+            ->limit(100)
+            ->get(['id', 'user_id', 'project_id', 'title', 'status', 'priority', 'scheduled_date', 'deadline', 'is_pinned', 'sort_order', 'rollover_count', 'estimated_minutes', 'actual_minutes']);
 
         $overdueTasks = Task::query()
             ->where('user_id', $user->id)

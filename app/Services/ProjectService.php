@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\ProjectStatus;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class ProjectService
@@ -16,7 +17,7 @@ class ProjectService
      */
     public function create(User $user, array $data): Project
     {
-        return Project::query()->create([
+        $project = Project::query()->create([
             'user_id' => $user->id,
             'name' => trim((string) $data['name']),
             'description' => $data['description'] ?? null,
@@ -27,6 +28,10 @@ class ProjectService
             'status' => $data['status'] ?? ProjectStatus::InProgress->value,
             'notes' => $data['notes'] ?? null,
         ]);
+
+        Cache::forget("workapp:shell_projects:{$user->id}");
+
+        return $project;
     }
 
     /**
@@ -46,6 +51,7 @@ class ProjectService
 
         if ($updates !== []) {
             $project->update($updates);
+            Cache::forget("workapp:shell_projects:{$project->user_id}");
         }
 
         return $project->fresh();
@@ -54,6 +60,7 @@ class ProjectService
     public function archive(Project $project): Project
     {
         $project->update(['status' => ProjectStatus::Archived->value]);
+        Cache::forget("workapp:shell_projects:{$project->user_id}");
 
         return $project->fresh();
     }
@@ -66,11 +73,13 @@ class ProjectService
         DB::transaction(function () use ($project): void {
             $project->delete();
         });
+        Cache::forget("workapp:shell_projects:{$project->user_id}");
     }
 
     public function restore(Project $project): Project
     {
         $project->restore();
+        Cache::forget("workapp:shell_projects:{$project->user_id}");
 
         return $project->fresh();
     }

@@ -52,8 +52,7 @@ class CalendarService
             ->notArchived()
             ->where(function ($q) use ($startStr, $endStr, $startUtc, $endUtc): void {
                 $q->where(function ($sq) use ($startStr, $endStr): void {
-                    $sq->whereDate('scheduled_date', '>=', $startStr)
-                        ->whereDate('scheduled_date', '<=', $endStr);
+                    DateTimeHelper::whereDateBetween($sq, 'scheduled_date', $startStr, $endStr);
                 })->orWhere(function ($dq) use ($startUtc, $endUtc): void {
                     $dq->whereNotNull('deadline')
                         ->whereBetween('deadline', [$startUtc, $endUtc]);

@@ -339,12 +339,10 @@ class TaskController extends Controller
 
         match ($scope) {
             'inbox' => $query->whereNull('scheduled_date'),
-            'today' => $query->whereDate('scheduled_date', $todayStr),
-            'tomorrow' => $query->whereDate('scheduled_date', $today->addDay()->toDateString()),
-            'week' => $query->whereDate('scheduled_date', '>=', $today->startOfWeek()->toDateString())
-                ->whereDate('scheduled_date', '<=', $today->endOfWeek()->toDateString()),
-            'month' => $query->whereDate('scheduled_date', '>=', $today->startOfMonth()->toDateString())
-                ->whereDate('scheduled_date', '<=', $today->endOfMonth()->toDateString()),
+            'today' => DateTimeHelper::whereDateEquals($query, 'scheduled_date', $todayStr),
+            'tomorrow' => DateTimeHelper::whereDateEquals($query, 'scheduled_date', $today->addDay()->toDateString()),
+            'week' => DateTimeHelper::whereDateBetween($query, 'scheduled_date', $today->startOfWeek()->toDateString(), $today->endOfWeek()->toDateString()),
+            'month' => DateTimeHelper::whereDateBetween($query, 'scheduled_date', $today->startOfMonth()->toDateString(), $today->endOfMonth()->toDateString()),
             'overdue' => $query->overdue(),
             'completed' => $query->where('status', TaskStatus::Completed->value),
             'incomplete' => $query->whereIn('status', [
@@ -381,19 +379,20 @@ class TaskController extends Controller
         }
 
         if ($request->filled('date_from')) {
-            $query->whereDate('scheduled_date', '>=', (string) $request->query('date_from'));
+            DateTimeHelper::whereDateBound($query, 'scheduled_date', '>=', (string) $request->query('date_from'));
         }
 
         if ($request->filled('date_to')) {
-            $query->whereDate('scheduled_date', '<=', (string) $request->query('date_to'));
+            DateTimeHelper::whereDateBound($query, 'scheduled_date', '<=', (string) $request->query('date_to'));
         }
 
         if ($request->filled('q')) {
-            $keyword = str_replace(['%', '_'], ['\%', '\_'], trim((string) $request->query('q')));
-            $query->where(function (Builder $q) use ($keyword): void {
-                $q->where('title', 'like', "%{$keyword}%")
-                    ->orWhere('description', 'like', "%{$keyword}%")
-                    ->orWhere('note', 'like', "%{$keyword}%");
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], trim((string) $request->query('q')));
+            $pattern = "%{$escaped}%";
+            $query->where(function (Builder $q) use ($pattern): void {
+                $q->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("description LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("note LIKE ? ESCAPE '!'", [$pattern]);
             });
         }
 

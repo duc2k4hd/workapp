@@ -13,6 +13,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\WeeklyPlan;
 use App\Models\WeeklyPlanTask;
+use App\Support\DateTimeHelper;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -34,9 +35,10 @@ class WeeklyPlanService
     {
         $weekStart = $this->normalizeWeekStart($anyDate)->toDateString();
 
-        return WeeklyPlan::query()
-            ->where('user_id', $user->id)
-            ->whereDate('week_start_date', $weekStart)
+        $query = WeeklyPlan::query()->where('user_id', $user->id);
+        DateTimeHelper::whereDateEquals($query, 'week_start_date', $weekStart);
+
+        return $query
             ->with([
                 'items.task' => fn ($q) => $q->withTrashed()->with(['project:id,name,color', 'tags:id,name,color']),
             ])
@@ -49,11 +51,9 @@ class WeeklyPlanService
         $end = $start->addDays(6);
 
         return DB::transaction(function () use ($user, $start, $end): WeeklyPlan {
-            $plan = WeeklyPlan::query()
-                ->where('user_id', $user->id)
-                ->whereDate('week_start_date', $start->toDateString())
-                ->lockForUpdate()
-                ->first();
+            $planQuery = WeeklyPlan::query()->where('user_id', $user->id);
+            DateTimeHelper::whereDateEquals($planQuery, 'week_start_date', $start->toDateString());
+            $plan = $planQuery->lockForUpdate()->first();
 
             if ($plan !== null) {
                 return $plan;
@@ -165,19 +165,17 @@ class WeeklyPlanService
             ? $plan->items()->pluck('task_id')->all()
             : [];
 
-        $taskIdsFromScheduled = Task::query()
+        $scheduledQuery = Task::query()
             ->where('user_id', $user->id)
-            ->notArchived()
-            ->whereDate('scheduled_date', '>=', $startStr)
-            ->whereDate('scheduled_date', '<=', $endStr)
-            ->pluck('id')
-            ->all();
+            ->notArchived();
+        DateTimeHelper::whereDateBetween($scheduledQuery, 'scheduled_date', $startStr, $endStr);
+        $taskIdsFromScheduled = $scheduledQuery->pluck('id')->all();
 
         $taskIdsFromDailyPlans = DailyPlanTask::query()
-            ->whereHas('dailyPlan', fn ($q) => $q
-                ->where('user_id', $user->id)
-                ->whereDate('planned_date', '>=', $startStr)
-                ->whereDate('planned_date', '<=', $endStr))
+            ->whereHas('dailyPlan', function ($q) use ($user, $startStr, $endStr): void {
+                $q->where('user_id', $user->id);
+                DateTimeHelper::whereDateBetween($q, 'planned_date', $startStr, $endStr);
+            })
             ->pluck('task_id')
             ->all();
 
@@ -192,7 +190,7 @@ class WeeklyPlanService
             : Task::query()
                 ->where('user_id', $user->id)
                 ->whereIn('id', $uniqueTaskIds)
-                ->get();
+                ->get(['id', 'status', 'scheduled_date']);
 
         $completed = $tasks->where('status', TaskStatus::Completed)->count();
         $cancelled = $tasks->where('status', TaskStatus::Cancelled)->count();
@@ -249,10 +247,9 @@ class WeeklyPlanService
         $oldDate = $item->assigned_date?->toDateString();
 
         if ($oldDate !== null && $oldDate !== $newDate) {
-            $oldDailyPlan = DailyPlan::query()
-                ->where('user_id', $user->id)
-                ->whereDate('planned_date', $oldDate)
-                ->first();
+            $oldPlanQuery = DailyPlan::query()->where('user_id', $user->id);
+            DateTimeHelper::whereDateEquals($oldPlanQuery, 'planned_date', $oldDate);
+            $oldDailyPlan = $oldPlanQuery->first();
 
             if ($oldDailyPlan !== null && ! $oldDailyPlan->isClosed()) {
                 DailyPlanTask::query()
@@ -267,10 +264,9 @@ class WeeklyPlanService
         $this->taskService->reschedule($user, $task, $newDate);
 
         if ($newDate !== null) {
-            $newDailyPlan = DailyPlan::query()
-                ->where('user_id', $user->id)
-                ->whereDate('planned_date', $newDate)
-                ->first();
+            $newPlanQuery = DailyPlan::query()->where('user_id', $user->id);
+            DateTimeHelper::whereDateEquals($newPlanQuery, 'planned_date', $newDate);
+            $newDailyPlan = $newPlanQuery->first();
 
             if ($newDailyPlan !== null && ! $newDailyPlan->isClosed()) {
                 $this->dailyPlanService->addExistingTask(

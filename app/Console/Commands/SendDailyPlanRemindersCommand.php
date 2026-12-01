@@ -26,7 +26,24 @@ class SendDailyPlanRemindersCommand extends Command
         $force = (bool) $this->option('force');
 
         $sent = 0;
-        User::query()->chunkById(50, function ($users) use ($dispatcher, $nowApp, $force, &$sent): void {
+        $currentHm = $nowApp->format('H:i');
+        $defaultTime = (string) config('workapp.notifications.daily_plan_reminder_time', '08:00');
+
+        $usersQuery = User::query()->with('setting');
+        if (! $force) {
+            $usersQuery->where(function ($q) use ($currentHm, $defaultTime): void {
+                $q->whereHas('setting', function ($sq) use ($currentHm): void {
+                    $sq->where('email_notifications_enabled', true)
+                        ->where('daily_plan_reminder_enabled', true)
+                        ->where('daily_plan_reminder_time', '<=', $currentHm);
+                });
+                if ($currentHm >= $defaultTime) {
+                    $q->orWhereDoesntHave('setting');
+                }
+            });
+        }
+
+        $usersQuery->orderBy('id')->chunkById(50, function ($users) use ($dispatcher, $nowApp, $force, &$sent): void {
             foreach ($users as $user) {
                 if ($dispatcher->sendDailyPlanReminderForUser($user, $nowApp, $force)) {
                     $sent++;

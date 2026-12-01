@@ -11,6 +11,7 @@ use App\Models\DailyPlan;
 use App\Models\RecurringRule;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\DateTimeHelper;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -78,8 +79,9 @@ class RecurrenceService
             }
 
             if ($scope === 'from_now') {
-                $rule->tasks()
-                    ->whereDate('scheduled_date', '>=', $todayStr)
+                $futureTasks = $rule->tasks();
+                DateTimeHelper::whereDateBound($futureTasks, 'scheduled_date', '>=', $todayStr);
+                $futureTasks
                     ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value])
                     ->update([
                         'title' => $rule->title,
@@ -164,11 +166,11 @@ class RecurrenceService
             }
 
             if ($lockedRule->skip_if_previous_incomplete) {
-                $hasIncompletePrevious = Task::query()
+                $prevQuery = Task::query()
                     ->where('recurring_rule_id', $lockedRule->id)
-                    ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value, TaskStatus::OnHold->value])
-                    ->whereDate('scheduled_date', '<', $dateStr)
-                    ->exists();
+                    ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value, TaskStatus::OnHold->value]);
+                DateTimeHelper::whereDateLessThan($prevQuery, 'scheduled_date', $dateStr);
+                $hasIncompletePrevious = $prevQuery->exists();
 
                 if ($hasIncompletePrevious) {
                     return null;
@@ -204,10 +206,9 @@ class RecurrenceService
             $lockedRule->increment('generated_count');
             $lockedRule->update(['last_generated_date' => $dateStr]);
 
-            $dailyPlan = DailyPlan::query()
-                ->where('user_id', $lockedRule->user_id)
-                ->whereDate('planned_date', $dateStr)
-                ->first();
+            $dailyPlanQuery = DailyPlan::query()->where('user_id', $lockedRule->user_id);
+            DateTimeHelper::whereDateEquals($dailyPlanQuery, 'planned_date', $dateStr);
+            $dailyPlan = $dailyPlanQuery->first();
 
             if ($dailyPlan !== null && ! $dailyPlan->isClosed()) {
                 $this->dailyPlanService->addExistingTask(

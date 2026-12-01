@@ -109,29 +109,26 @@ class ReportService
             ->notArchived()
             ->where(function (Builder $q) use ($startStr, $endStr, $utcStart, $utcEnd): void {
                 $q->where(function (Builder $sq) use ($startStr, $endStr): void {
-                    $sq->whereDate('scheduled_date', '>=', $startStr)
-                        ->whereDate('scheduled_date', '<=', $endStr);
+                    DateTimeHelper::whereDateBetween($sq, 'scheduled_date', $startStr, $endStr);
                 })->orWhereBetween('completed_at', [$utcStart, $utcEnd]);
             })
             ->pluck('id')
             ->all();
 
         $dailyPlanItemsQuery = DailyPlanTask::query()
-            ->whereHas('dailyPlan', fn (Builder $q): Builder => $q
-                ->where('user_id', $user->id)
-                ->whereDate('planned_date', '>=', $startStr)
-                ->whereDate('planned_date', '<=', $endStr))
+            ->whereHas('dailyPlan', function (Builder $q) use ($user, $startStr, $endStr): void {
+                $q->where('user_id', $user->id);
+                DateTimeHelper::whereDateBetween($q, 'planned_date', $startStr, $endStr);
+            })
             ->with(['dailyPlan:id,planned_date,status', 'task:id,user_id,project_id,goal_id,status']);
 
         $dailyPlanItems = $dailyPlanItemsQuery->get();
         $dailyTaskIds = $dailyPlanItems->pluck('task_id')->all();
 
-        $weeklyAssignedIds = WeeklyPlanTask::query()
-            ->whereHas('weeklyPlan', fn (Builder $q): Builder => $q->where('user_id', $user->id))
-            ->whereDate('assigned_date', '>=', $startStr)
-            ->whereDate('assigned_date', '<=', $endStr)
-            ->pluck('task_id')
-            ->all();
+        $weeklyAssignedQuery = WeeklyPlanTask::query()
+            ->whereHas('weeklyPlan', fn (Builder $q): Builder => $q->where('user_id', $user->id));
+        DateTimeHelper::whereDateBetween($weeklyAssignedQuery, 'assigned_date', $startStr, $endStr);
+        $weeklyAssignedIds = $weeklyAssignedQuery->pluck('task_id')->all();
 
         $distinctIds = array_values(array_unique(array_merge($scheduledTaskIds, $dailyTaskIds, $weeklyAssignedIds)));
 
@@ -143,7 +140,9 @@ class ReportService
         $this->applyTaskFilters($tasksQuery, $filters);
 
         /** @var Collection<int, Task> $tasks */
-        $tasks = $distinctIds === [] ? collect() : $tasksQuery->get();
+        $tasks = $distinctIds === []
+            ? collect()
+            : $tasksQuery->get(['id', 'user_id', 'title', 'status', 'priority', 'project_id', 'goal_id', 'scheduled_date', 'estimated_minutes', 'actual_minutes', 'rollover_count']);
         $filteredTaskIds = $tasks->pluck('id')->all();
         $filteredIdSet = array_flip($filteredTaskIds);
 
@@ -185,14 +184,15 @@ class ReportService
         $snapValidTotal = $snapCompleted + $snapIncomplete;
         $snapRate = $snapValidTotal > 0 ? round(($snapCompleted / $snapValidTotal) * 100, 1) : null;
 
-        $rolloverEventsCount = $filteredTaskIds === []
-            ? 0
-            : TaskRollover::query()
+        if ($filteredTaskIds === []) {
+            $rolloverEventsCount = 0;
+        } else {
+            $rolloverQuery = TaskRollover::query()
                 ->where('user_id', $user->id)
-                ->whereIn('task_id', $filteredTaskIds)
-                ->whereDate('to_date', '>=', $startStr)
-                ->whereDate('to_date', '<=', $endStr)
-                ->count();
+                ->whereIn('task_id', $filteredTaskIds);
+            DateTimeHelper::whereDateBetween($rolloverQuery, 'to_date', $startStr, $endStr);
+            $rolloverEventsCount = $rolloverQuery->count();
+        }
 
         $dailyTimeMap = $this->timeTrackingService->dailyTotalsInRange($user, $startStr, $endStr);
         $totalWorkedSeconds = array_sum($dailyTimeMap);
@@ -232,19 +232,17 @@ class ReportService
         $daysDiff = $start->diffInDays($end) + 1;
         $timeMap = $this->timeTrackingService->dailyTotalsInRange($user, $start->toDateString(), $end->toDateString());
 
-        $plansByDate = DailyPlan::query()
-            ->where('user_id', $user->id)
-            ->whereDate('planned_date', '>=', $start->toDateString())
-            ->whereDate('planned_date', '<=', $end->toDateString())
+        $plansQuery = DailyPlan::query()->where('user_id', $user->id);
+        DateTimeHelper::whereDateBetween($plansQuery, 'planned_date', $start->toDateString(), $end->toDateString());
+        $plansByDate = $plansQuery
             ->with(['items.task.tags:id'])
             ->get()
             ->keyBy(fn (DailyPlan $p): string => $p->planned_date->toDateString());
 
-        $rolloversByDate = TaskRollover::query()
-            ->where('user_id', $user->id)
-            ->whereDate('to_date', '>=', $start->toDateString())
-            ->whereDate('to_date', '<=', $end->toDateString())
-            ->get()
+        $rolloversQuery = TaskRollover::query()->where('user_id', $user->id);
+        DateTimeHelper::whereDateBetween($rolloversQuery, 'to_date', $start->toDateString(), $end->toDateString());
+        $rolloversByDate = $rolloversQuery
+            ->get(['id', 'to_date'])
             ->groupBy(fn (TaskRollover $r): string => $r->to_date->toDateString());
 
         // Nếu khoảng xem > 62 ngày (ví dụ theo Năm hoặc Quý dài), gộp theo Tháng để bảng/biểu đồ súc tích.
@@ -405,9 +403,9 @@ class ReportService
             ->notArchived()
             ->where(function (Builder $q) use ($threshold, $startStr, $endStr): void {
                 $q->where('rollover_count', '>=', $threshold)
-                    ->orWhereHas('rollovers', fn (Builder $rq): Builder => $rq
-                        ->whereDate('to_date', '>=', $startStr)
-                        ->whereDate('to_date', '<=', $endStr));
+                    ->orWhereHas('rollovers', function (Builder $rq) use ($startStr, $endStr): void {
+                        DateTimeHelper::whereDateBetween($rq, 'to_date', $startStr, $endStr);
+                    });
             })
             ->with('project:id,name,color')
             ->orderByDesc('rollover_count')
@@ -415,7 +413,7 @@ class ReportService
 
         $this->applyTaskFilters($query, $filters);
 
-        return $query->get()->map(function (Task $task) use ($today, $tz): array {
+        return $query->get(['id', 'user_id', 'project_id', 'title', 'status', 'rollover_count', 'original_scheduled_date', 'scheduled_date', 'completed_at'])->map(function (Task $task) use ($today, $tz): array {
             $delayedDays = 0;
             if ($task->original_scheduled_date !== null) {
                 $orig = CarbonImmutable::parse($task->original_scheduled_date->toDateString(), $tz)->startOfDay();

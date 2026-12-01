@@ -11,6 +11,7 @@ use App\Models\DailyPlan;
 use App\Models\DailyPlanTask;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\DateTimeHelper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -25,9 +26,10 @@ class DailyPlanService
 
     public function findByDate(User $user, string $date): ?DailyPlan
     {
-        return DailyPlan::query()
-            ->where('user_id', $user->id)
-            ->whereDate('planned_date', $date)
+        $query = DailyPlan::query()->where('user_id', $user->id);
+        DateTimeHelper::whereDateEquals($query, 'planned_date', $date);
+
+        return $query
             ->with([
                 'items.task' => fn ($q) => $q->withTrashed()->with(['project:id,name,color', 'tags:id,name,color'])->withCount([
                     'checklists',
@@ -40,11 +42,9 @@ class DailyPlanService
     public function getOrCreateDraft(User $user, string $date): DailyPlan
     {
         return DB::transaction(function () use ($user, $date): DailyPlan {
-            $plan = DailyPlan::query()
-                ->where('user_id', $user->id)
-                ->whereDate('planned_date', $date)
-                ->lockForUpdate()
-                ->first();
+            $planQuery = DailyPlan::query()->where('user_id', $user->id);
+            DateTimeHelper::whereDateEquals($planQuery, 'planned_date', $date);
+            $plan = $planQuery->lockForUpdate()->first();
 
             if ($plan !== null) {
                 return $plan;

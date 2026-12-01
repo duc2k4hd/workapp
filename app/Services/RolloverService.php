@@ -12,6 +12,7 @@ use App\Models\DailyPlanTask;
 use App\Models\Task;
 use App\Models\TaskRollover;
 use App\Models\User;
+use App\Support\DateTimeHelper;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -35,14 +36,35 @@ class RolloverService
         $skipped = 0;
         $failed = 0;
 
-        User::query()->orderBy('id')->chunkById(50, function ($users) use ($todayApp, $triggerType, $dryRun, &$processed, &$skipped, &$failed): void {
-            foreach ($users as $user) {
-                $res = $this->rolloverForUser($user, $todayApp, $triggerType, $dryRun);
-                $processed += $res['processed'];
-                $skipped += $res['skipped'];
-                $failed += $res['failed'];
-            }
-        });
+        // Tận dụng index tasks_rollover_cron_idx để chỉ duyệt các user thực sự có công việc tồn đọng.
+        $maxTargetStr = $todayApp->addDays(3)->toDateString();
+        $candidateUserIds = Task::query()
+            ->notArchived()
+            ->where('auto_rollover', true)
+            ->whereNotNull('scheduled_date')
+            ->where('scheduled_date', '<', $maxTargetStr)
+            ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value])
+            ->select('user_id')
+            ->distinct()
+            ->pluck('user_id')
+            ->all();
+
+        if ($candidateUserIds === []) {
+            return ['processed' => 0, 'skipped' => 0, 'failed' => 0];
+        }
+
+        User::query()
+            ->whereIn('id', $candidateUserIds)
+            ->with('setting')
+            ->orderBy('id')
+            ->chunkById(50, function ($users) use ($todayApp, $triggerType, $dryRun, &$processed, &$skipped, &$failed): void {
+                foreach ($users as $user) {
+                    $res = $this->rolloverForUser($user, $todayApp, $triggerType, $dryRun);
+                    $processed += $res['processed'];
+                    $skipped += $res['skipped'];
+                    $failed += $res['failed'];
+                }
+            });
 
         return [
             'processed' => $processed,
@@ -71,12 +93,14 @@ class RolloverService
         $skipped = 0;
         $failed = 0;
 
-        Task::query()
+        $tasksQuery = Task::query()
             ->where('user_id', $user->id)
             ->notArchived()
             ->where('auto_rollover', true)
-            ->whereNotNull('scheduled_date')
-            ->whereDate('scheduled_date', '<', $targetDate)
+            ->whereNotNull('scheduled_date');
+        DateTimeHelper::whereDateLessThan($tasksQuery, 'scheduled_date', $targetDate);
+
+        $tasksQuery
             ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value])
             ->orderBy('id')
             ->chunkById(100, function ($tasks) use ($targetDate, $triggerType, $dryRun, &$processed, &$skipped, &$failed): void {
@@ -148,21 +172,19 @@ class RolloverService
                 return false;
             }
 
-            $alreadyRolled = TaskRollover::query()
-                ->where('task_id', $locked->id)
-                ->whereDate('from_date', $fromDate)
-                ->whereDate('to_date', $targetDate)
-                ->exists();
+            $rolloverCheckQuery = TaskRollover::query()->where('task_id', $locked->id);
+            DateTimeHelper::whereDateEquals($rolloverCheckQuery, 'from_date', $fromDate);
+            DateTimeHelper::whereDateEquals($rolloverCheckQuery, 'to_date', $targetDate);
+            $alreadyRolled = $rolloverCheckQuery->exists();
 
             if ($alreadyRolled) {
                 return false;
             }
 
             // 1. Bảo toàn snapshot lịch sử ở ngày cũ nếu ngày cũ có DailyPlan.
-            $oldPlan = DailyPlan::query()
-                ->where('user_id', $locked->user_id)
-                ->whereDate('planned_date', $fromDate)
-                ->first();
+            $oldPlanQuery = DailyPlan::query()->where('user_id', $locked->user_id);
+            DateTimeHelper::whereDateEquals($oldPlanQuery, 'planned_date', $fromDate);
+            $oldPlan = $oldPlanQuery->first();
 
             if ($oldPlan !== null) {
                 $oldItem = DailyPlanTask::query()
@@ -200,10 +222,9 @@ class RolloverService
             ]);
 
             // 4. Đưa vào kế hoạch ngày mới ở trạng thái nháp (KHÔNG tự chuyển thành confirmed).
-            $targetPlan = DailyPlan::query()
-                ->where('user_id', $locked->user_id)
-                ->whereDate('planned_date', $targetDate)
-                ->first();
+            $targetPlanQuery = DailyPlan::query()->where('user_id', $locked->user_id);
+            DateTimeHelper::whereDateEquals($targetPlanQuery, 'planned_date', $targetDate);
+            $targetPlan = $targetPlanQuery->first();
 
             if ($targetPlan === null) {
                 $targetPlan = DailyPlan::query()->create([
@@ -247,10 +268,11 @@ class RolloverService
     {
         $moved = 0;
 
-        $tasks = Task::query()
+        $tasksQuery = Task::query()
             ->where('user_id', $user->id)
-            ->notArchived()
-            ->whereDate('scheduled_date', $fromDate)
+            ->notArchived();
+        DateTimeHelper::whereDateEquals($tasksQuery, 'scheduled_date', $fromDate);
+        $tasks = $tasksQuery
             ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value])
             ->get();
 
@@ -297,10 +319,9 @@ class RolloverService
             $fromDate = $rollover->from_date->toDateString();
             $toDate = $rollover->to_date->toDateString();
 
-            $targetPlan = DailyPlan::query()
-                ->where('user_id', $user->id)
-                ->whereDate('planned_date', $toDate)
-                ->first();
+            $targetPlanQuery = DailyPlan::query()->where('user_id', $user->id);
+            DateTimeHelper::whereDateEquals($targetPlanQuery, 'planned_date', $toDate);
+            $targetPlan = $targetPlanQuery->first();
 
             if ($targetPlan !== null && ! $targetPlan->isClosed()) {
                 DailyPlanTask::query()
@@ -310,10 +331,9 @@ class RolloverService
                     ->delete();
             }
 
-            $oldPlan = DailyPlan::query()
-                ->where('user_id', $user->id)
-                ->whereDate('planned_date', $fromDate)
-                ->first();
+            $oldPlanQuery = DailyPlan::query()->where('user_id', $user->id);
+            DateTimeHelper::whereDateEquals($oldPlanQuery, 'planned_date', $fromDate);
+            $oldPlan = $oldPlanQuery->first();
 
             if ($oldPlan !== null && ! $oldPlan->isClosed()) {
                 DailyPlanTask::query()
@@ -353,10 +373,12 @@ class RolloverService
         $closedSnapshots = 0;
 
         // 1. Đóng snapshot cho các DailyPlan các ngày trước còn thiếu snapshot (không bịa ngày trống).
-        $pastPlans = DailyPlan::query()
-            ->whereDate('planned_date', '<', $todayStr)
+        $pastPlansQuery = DailyPlan::query();
+        DateTimeHelper::whereDateLessThan($pastPlansQuery, 'planned_date', $todayStr);
+        $pastPlans = $pastPlansQuery
             ->whereIn('status', [PlanStatus::Draft->value, PlanStatus::Confirmed->value])
             ->with('items.task')
+            ->limit(500)
             ->get();
 
         foreach ($pastPlans as $plan) {

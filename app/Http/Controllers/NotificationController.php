@@ -9,6 +9,7 @@ use App\Services\NotificationDispatcher;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
@@ -56,13 +57,15 @@ class NotificationController extends Controller
     {
         $notification = $request->user()->notifications()->whereKey($id)->firstOrFail();
         $notification->markAsRead();
+        Cache::forget("workapp:unread_notifications:{$request->user()->id}");
 
         return back()->with('status', 'Đã đánh dấu đã đọc.');
     }
 
     public function markAllRead(Request $request): RedirectResponse
     {
-        $request->user()->unreadNotifications->markAsRead();
+        $request->user()->unreadNotifications()->update(['read_at' => now()]);
+        Cache::forget("workapp:unread_notifications:{$request->user()->id}");
 
         return back()->with('status', 'Đã đánh dấu tất cả thông báo là đã đọc.');
     }
@@ -71,6 +74,7 @@ class NotificationController extends Controller
     {
         $notification = $request->user()->notifications()->whereKey($id)->firstOrFail();
         $notification->delete();
+        Cache::forget("workapp:unread_notifications:{$request->user()->id}");
 
         return back()->with('status', 'Đã xóa thông báo.');
     }

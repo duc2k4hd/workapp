@@ -70,9 +70,10 @@ class DailyPlanController extends Controller
             ->notArchived()
             ->whereNotIn('status', [TaskStatus::Completed->value, TaskStatus::Cancelled->value])
             ->when($existingTaskIds !== [], fn ($q) => $q->whereNotIn('id', $existingTaskIds))
-            ->whereHas('weeklyPlanItems.weeklyPlan', fn ($q) => $q
-                ->where('user_id', $user->id)
-                ->whereDate('week_start_date', $weekStart))
+            ->whereHas('weeklyPlanItems.weeklyPlan', function ($q) use ($user, $weekStart): void {
+                $q->where('user_id', $user->id);
+                DateTimeHelper::whereDateEquals($q, 'week_start_date', $weekStart);
+            })
             ->limit(20)
             ->get(['id', 'title', 'priority']);
 
@@ -90,11 +91,13 @@ class DailyPlanController extends Controller
 
         $scheduledWithoutPlan = collect();
         if ($plan === null) {
-            $scheduledWithoutPlan = Task::query()
+            $schedQuery = Task::query()
                 ->where('user_id', $user->id)
-                ->notArchived()
-                ->whereDate('scheduled_date', $dateStr)
+                ->notArchived();
+            DateTimeHelper::whereDateEquals($schedQuery, 'scheduled_date', $dateStr);
+            $scheduledWithoutPlan = $schedQuery
                 ->with(['project:id,name,color', 'tags:id,name,color'])
+                ->limit(100)
                 ->get();
         }
 
@@ -151,11 +154,11 @@ class DailyPlanController extends Controller
         $plan = $this->dailyPlanService->getOrCreateDraft($user, (string) $data['planned_date']);
 
         // Đưa các task đã hẹn vào ngày này (ví dụ rollover/lên lịch trước) vào danh sách draft của kế hoạch
-        $scheduledTasks = Task::query()
+        $schedPlanQuery = Task::query()
             ->where('user_id', $user->id)
-            ->notArchived()
-            ->whereDate('scheduled_date', (string) $data['planned_date'])
-            ->get();
+            ->notArchived();
+        DateTimeHelper::whereDateEquals($schedPlanQuery, 'scheduled_date', (string) $data['planned_date']);
+        $scheduledTasks = $schedPlanQuery->get(['id', 'user_id', 'project_id', 'priority']);
 
         foreach ($scheduledTasks as $task) {
             $source = $task->rollover_count > 0 ? DailyPlanTaskSource::Rollover : DailyPlanTaskSource::Manual;

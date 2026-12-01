@@ -26,7 +26,24 @@ class SendDailyIncompleteReportsCommand extends Command
         $force = (bool) $this->option('force');
 
         $sent = 0;
-        User::query()->chunkById(50, function ($users) use ($dispatcher, $nowApp, $force, &$sent): void {
+        $currentHm = $nowApp->format('H:i');
+        $defaultTime = (string) config('workapp.notifications.daily_incomplete_report_time', '22:00');
+
+        $usersQuery = User::query()->with('setting');
+        if (! $force) {
+            $usersQuery->where(function ($q) use ($currentHm, $defaultTime): void {
+                $q->whereHas('setting', function ($sq) use ($currentHm): void {
+                    $sq->where('email_notifications_enabled', true)
+                        ->where('daily_incomplete_report_enabled', true)
+                        ->where('daily_incomplete_report_time', '<=', $currentHm);
+                });
+                if ($currentHm >= $defaultTime) {
+                    $q->orWhereDoesntHave('setting');
+                }
+            });
+        }
+
+        $usersQuery->orderBy('id')->chunkById(50, function ($users) use ($dispatcher, $nowApp, $force, &$sent): void {
             foreach ($users as $user) {
                 if ($dispatcher->sendDailyIncompleteReportForUser($user, $nowApp, $force)) {
                     $sent++;

@@ -17,12 +17,13 @@ class BackupCommand extends Command
     public function handle(BackupService $backupService): int
     {
         $retain = max(1, (int) $this->option('retain'));
-        $users = User::query()->get();
 
-        foreach ($users as $user) {
-            $result = $backupService->createBackup($user, $retain);
-            $this->info("Đã sao lưu cho {$user->email}: {$result['filename']} ({$result['size_formatted']})");
-        }
+        User::query()->orderBy('id')->chunkById(50, function ($users) use ($backupService, $retain): void {
+            foreach ($users as $user) {
+                $result = $backupService->createBackup($user, $retain);
+                $this->info("Đã sao lưu cho {$user->email}: {$result['filename']} ({$result['size_formatted']})");
+            }
+        });
 
         return self::SUCCESS;
     }

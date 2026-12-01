@@ -19,3 +19,10 @@
 ## ADR-005: Database Queue & Database Cache cho giai đoạn triển khai chuẩn
 - **Bối cảnh**: Đơn giản hóa vận hành trên VPS/server cá nhân mà vẫn đảm bảo `queue`, `retry`, `failed_jobs`.
 - **Quyết định**: Dùng `QUEUE_CONNECTION=database` và `CACHE_STORE=database`. Thiết kế sẵn ràng buộc DB (`lockForUpdate`, `UNIQUE` constraints) để không phụ thuộc hoàn toàn vào Redis lock.
+
+## ADR-006: Tối ưu SARGable Queries, Composite Indexes & Cache nhẹ cho quy mô hàng triệu dữ liệu/user
+- **Bối cảnh**: Hệ thống cần tốc độ phản hồi nhanh tự nhiên (không ỷ lại cache để che giấu code chậm) và chịu tải quy mô hàng triệu bản ghi / hàng triệu người dùng.
+- **Quyết định**:
+  - Loại bỏ 100% `whereDate(...)` (vốn bọc hàm `DATE()` làm vô hiệu B-tree index trên MySQL), chuyển sang helper SARGable `DateTimeHelper::whereDateEquals` / `whereDateBetween` / `whereDateLessThan` / `whereDateBound`.
+  - Bổ sung composite indexes bắt đầu bằng `user_id` hoặc khóa lọc cron (`tasks_user_completed_del_idx`, `tasks_user_prio_status_idx`, `tasks_user_rollover_idx`, `tasks_user_updated_idx`, `tasks_rollover_cron_idx`, `notifications_unread_covering_idx`, `user_settings_plan_reminder_idx`, `user_settings_incomplete_report_idx`, `projects_user_nav_idx`, `weekly_plan_tasks_assigned_idx`).
+  - Lọc thẳng `user_settings` và `tasks` bằng index trước khi chunk trong các Scheduler commands (`SendDailyPlanRemindersCommand`, `SendDailyIncompleteReportsCommand`, `RolloverService`, `BackupCommand`), cập nhật bulk O(1) RAM cho `markAllRead`, select tối thiểu cột cần thiết (tránh tải cột `text` nặng khi thống kê), và chỉ lưu `stdClass` thuần trong short-TTL `Cache::remember` kèm invalidation tường minh.

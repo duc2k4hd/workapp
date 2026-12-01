@@ -17,14 +17,15 @@ class IcsExportService
      */
     public function exportForUser(User $user, string $fromDate, string $toDate): string
     {
-        $tasks = Task::query()
+        $tasksQuery = Task::query()
             ->where('user_id', $user->id)
-            ->notArchived()
-            ->whereDate('scheduled_date', '>=', $fromDate)
-            ->whereDate('scheduled_date', '<=', $toDate)
+            ->notArchived();
+        DateTimeHelper::whereDateBetween($tasksQuery, 'scheduled_date', $fromDate, $toDate);
+
+        $tasks = $tasksQuery
             ->orderBy('scheduled_date')
             ->orderBy('scheduled_start_time')
-            ->get();
+            ->get(['id', 'title', 'description', 'status', 'scheduled_date', 'scheduled_start_time', 'scheduled_end_time', 'estimated_minutes']);
 
         $lines = [
             'BEGIN:VCALENDAR',

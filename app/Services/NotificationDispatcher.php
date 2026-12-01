@@ -16,6 +16,7 @@ use App\Support\AppUrl;
 use App\Support\DateTimeHelper;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class NotificationDispatcher
@@ -42,6 +43,7 @@ class NotificationDispatcher
         if (! $setting->email_notifications_enabled && $type !== 'test_email') {
             if ($inAppNotification !== null) {
                 $user->notify($inAppNotification);
+                Cache::forget("workapp:unread_notifications:{$user->id}");
             }
 
             return null;
@@ -73,6 +75,7 @@ class NotificationDispatcher
 
             if ($inAppNotification !== null) {
                 $user->notify($inAppNotification);
+                Cache::forget("workapp:unread_notifications:{$user->id}");
             }
 
             DB::afterCommit(static function () use ($delivery): void {
@@ -127,13 +130,13 @@ class NotificationDispatcher
             ->notArchived()
             ->whereIn('status', [TaskStatus::Pending->value, TaskStatus::InProgress->value])
             ->where(function ($q) use ($dateStr): void {
-                $q->whereDate('scheduled_date', '<=', $dateStr)
+                DateTimeHelper::whereDateBound($q, 'scheduled_date', '<=', $dateStr)
                     ->orWhereNotNull('deadline');
             })
             ->orderByRaw("CASE priority WHEN 'P1' THEN 1 WHEN 'P2' THEN 2 WHEN 'P3' THEN 3 ELSE 4 END")
             ->orderBy('deadline')
             ->limit(10)
-            ->get();
+            ->get(['id', 'title', 'priority', 'deadline']);
 
         $dateFormatted = DateTimeHelper::formatDate($todayApp) ?? $dateStr;
         $statusLabel = $plan === null ? 'Chưa lập kế hoạch' : 'Bản nháp (chưa xác nhận)';
@@ -190,14 +193,16 @@ class NotificationDispatcher
             return false;
         }
 
-        $todayTasks = Task::query()
+        $todayTasksQuery = Task::query()
             ->where('user_id', $user->id)
-            ->notArchived()
-            ->whereDate('scheduled_date', $dateStr)
+            ->notArchived();
+        DateTimeHelper::whereDateEquals($todayTasksQuery, 'scheduled_date', $dateStr);
+
+        $todayTasks = $todayTasksQuery
             ->withCount([
                 'checklists as remaining_checklists' => fn ($q) => $q->where('is_completed', false),
             ])
-            ->get();
+            ->get(['id', 'title', 'status', 'priority', 'deadline']);
 
         // Gộp thêm các task trong daily_plan nếu có mà chưa trùng ID
         if ($plan !== null) {

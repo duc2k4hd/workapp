@@ -12,6 +12,7 @@ use App\Models\MonthlyPlanTask;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\WeeklyPlanTask;
+use App\Support\DateTimeHelper;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -122,29 +123,25 @@ class MonthlyPlanService
             ? $plan->items()->pluck('task_id')->all()
             : [];
 
-        $idsFromScheduled = Task::query()
+        $schedQuery = Task::query()
             ->where('user_id', $user->id)
-            ->notArchived()
-            ->whereDate('scheduled_date', '>=', $startStr)
-            ->whereDate('scheduled_date', '<=', $endStr)
-            ->pluck('id')
-            ->all();
+            ->notArchived();
+        DateTimeHelper::whereDateBetween($schedQuery, 'scheduled_date', $startStr, $endStr);
+        $idsFromScheduled = $schedQuery->pluck('id')->all();
 
         $idsFromDailyPlans = DailyPlanTask::query()
-            ->whereHas('dailyPlan', fn ($q) => $q
-                ->where('user_id', $user->id)
-                ->whereDate('planned_date', '>=', $startStr)
-                ->whereDate('planned_date', '<=', $endStr))
+            ->whereHas('dailyPlan', function ($q) use ($user, $startStr, $endStr): void {
+                $q->where('user_id', $user->id);
+                DateTimeHelper::whereDateBetween($q, 'planned_date', $startStr, $endStr);
+            })
             ->pluck('task_id')
             ->all();
 
         // Với tuần giao 2 tháng, chỉ tính những task có assigned_date nằm trong tháng này.
-        $idsFromWeeklyAssigned = WeeklyPlanTask::query()
-            ->whereHas('weeklyPlan', fn ($q) => $q->where('user_id', $user->id))
-            ->whereDate('assigned_date', '>=', $startStr)
-            ->whereDate('assigned_date', '<=', $endStr)
-            ->pluck('task_id')
-            ->all();
+        $weeklyAssignedQuery = WeeklyPlanTask::query()
+            ->whereHas('weeklyPlan', fn ($q) => $q->where('user_id', $user->id));
+        DateTimeHelper::whereDateBetween($weeklyAssignedQuery, 'assigned_date', $startStr, $endStr);
+        $idsFromWeeklyAssigned = $weeklyAssignedQuery->pluck('task_id')->all();
 
         $uniqueIds = array_values(array_unique(array_merge(
             $idsFromMonthlyPlan,
@@ -158,7 +155,7 @@ class MonthlyPlanService
             : Task::query()
                 ->where('user_id', $user->id)
                 ->whereIn('id', $uniqueIds)
-                ->get();
+                ->get(['id', 'status']);
 
         $completed = $tasks->where('status', TaskStatus::Completed)->count();
         $cancelled = $tasks->where('status', TaskStatus::Cancelled)->count();

@@ -7,7 +7,9 @@ namespace Tests\Feature\Hardening;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Models\User;
+use App\Notifications\WorkAppNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -105,5 +107,57 @@ class SecurityAndPerformanceAuditTest extends TestCase
             ->assertOk()
             ->assertDontSee($xssPayload, false)
             ->assertSee('&lt;script&gt;window.__xss=1&lt;/script&gt;', false);
+    }
+
+    public function test_shell_cache_invalidation_and_bulk_mark_all_notifications_read(): void
+    {
+        $user = User::factory()->create();
+
+        // Cache shell ban đầu chưa có dự án mới
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Dự Án Tối Ưu Cache');
+
+        // Tạo dự án mới -> ProjectService phải xóa cache ngay lập tức
+        $this->actingAs($user)
+            ->post(route('projects.store'), [
+                'name' => 'Dự Án Tối Ưu Cache',
+                'color' => '#2563EB',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Dự Án Tối Ưu Cache');
+
+        // Tạo 5 thông báo in-app và kiểm tra markAllRead cập nhật bằng 1 câu SQL bulk
+        for ($i = 1; $i <= 5; $i++) {
+            $user->notify(new WorkAppNotification(
+                'system_test',
+                "Thông báo #{$i}",
+                'Nội dung test',
+                '/'
+            ));
+        }
+        Cache::forget("workapp:unread_notifications:{$user->id}");
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk();
+        $this->assertSame(5, $user->unreadNotifications()->count());
+
+        DB::enableQueryLog();
+        $this->actingAs($user)
+            ->post(route('notifications.mark-all-read'))
+            ->assertRedirect();
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertSame(0, $user->unreadNotifications()->count());
+        // Chắc chắn không lặp từng model notification mà update hàng loạt
+        $updateQueries = array_filter($queries, static fn (array $q): bool => str_contains(strtolower($q['query']), 'update "notifications"') || str_contains(strtolower($q['query']), 'update `notifications`'));
+        $this->assertCount(1, $updateQueries);
     }
 }
