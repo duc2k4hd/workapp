@@ -2,22 +2,28 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DailyPlanController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\MonthlyPlanController;
+use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\RecurringRuleController;
 use App\Http\Controllers\RolloverController;
+use App\Http\Controllers\SavedFilterController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TaskReminderController;
+use App\Http\Controllers\TimeEntryController;
 use App\Http\Controllers\TrashController;
 use App\Http\Controllers\WeeklyPlanController;
 use Illuminate\Support\Facades\Route;
@@ -134,6 +140,49 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/{id}/read', [NotificationController::class, 'markRead'])->name('read');
         Route::delete('/{id}', [NotificationController::class, 'destroy'])->name('destroy');
         Route::post('/deliveries/{delivery}/resend', [NotificationController::class, 'resendDelivery'])->name('deliveries.resend');
+    });
+
+    Route::prefix('calendar')->name('calendar.')->group(function (): void {
+        Route::get('/', [CalendarController::class, 'index'])->name('index');
+        Route::get('/ics', [CalendarController::class, 'exportIcs'])->name('ics');
+        Route::patch('/tasks/{task}/move', [CalendarController::class, 'moveTask'])->name('tasks.move');
+    });
+
+    Route::prefix('focus')->name('focus.')->group(function (): void {
+        Route::get('/', [TimeEntryController::class, 'index'])->name('index');
+    });
+
+    Route::prefix('time-entries')->name('time-entries.')->group(function (): void {
+        Route::post('/start', [TimeEntryController::class, 'start'])->name('start');
+        Route::post('/manual', [TimeEntryController::class, 'storeManual'])->name('manual');
+        Route::post('/{entry}/pause', [TimeEntryController::class, 'pause'])->name('pause');
+        Route::post('/{entry}/resume', [TimeEntryController::class, 'resume'])->name('resume');
+        Route::post('/{entry}/stop', [TimeEntryController::class, 'stop'])->name('stop');
+        Route::put('/{entry}', [TimeEntryController::class, 'update'])->name('update');
+        Route::delete('/{entry}', [TimeEntryController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::get('/search', [SearchController::class, 'index'])->name('search.index');
+    Route::get('/api/search', [SearchController::class, 'api'])->name('search.api');
+
+    Route::prefix('saved-filters')->name('saved-filters.')->group(function (): void {
+        Route::post('/', [SavedFilterController::class, 'store'])->name('store');
+        Route::delete('/{savedFilter}', [SavedFilterController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('notes')->name('notes.')->group(function (): void {
+        Route::get('/', [NoteController::class, 'index'])->name('index');
+        Route::post('/', [NoteController::class, 'store'])->name('store');
+        Route::put('/{note}', [NoteController::class, 'update'])->name('update');
+        Route::patch('/{note}/pin', [NoteController::class, 'togglePin'])->name('pin');
+        Route::post('/{note}/convert-task', [NoteController::class, 'convertToTask'])->name('convert-task');
+        Route::delete('/{note}', [NoteController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('attachments')->name('attachments.')->group(function (): void {
+        Route::post('/', [AttachmentController::class, 'store'])->name('store');
+        Route::get('/{attachment}/download', [AttachmentController::class, 'download'])->name('download');
+        Route::delete('/{attachment}', [AttachmentController::class, 'destroy'])->name('destroy');
     });
 
     Route::prefix('checklists')->name('checklists.')->group(function (): void {

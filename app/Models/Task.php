@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Task extends Model
@@ -120,6 +121,30 @@ class Task extends Model
     public function reminders(): HasMany
     {
         return $this->hasMany(TaskReminder::class)->orderBy('remind_at');
+    }
+
+    /**
+     * @return MorphMany<TaskAttachment, $this>
+     */
+    public function attachments(): MorphMany
+    {
+        return $this->morphMany(TaskAttachment::class, 'attachable')->latest();
+    }
+
+    /**
+     * @return HasMany<TimeEntry, $this>
+     */
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class)->latest('started_at');
+    }
+
+    /**
+     * @return HasMany<Note, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class)->latest();
     }
 
     /**

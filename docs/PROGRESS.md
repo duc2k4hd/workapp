@@ -10,15 +10,14 @@
 - **Phase 4 — Weekly, Monthly và Goals**: [x] Đã triển khai và kiểm thử thành công (40 tests / 343 assertions pass).
 - **Phase 5 — Automation**: [x] Đã triển khai và kiểm thử thành công (48 tests / 411 assertions pass).
 - **Phase 6 — Notification & Email**: [x] Đã triển khai và kiểm thử thành công (54 tests / 453 assertions pass; Vite build tại `public/assets/build`).
-- **Phase 7 — Productivity**: [ ] Chưa triển khai.
+- **Phase 7 — Productivity**: [x] Đã triển khai và kiểm thử thành công (62 tests / 558 assertions pass; Vite build tại `public/assets/build`).
 - **Phase 8 — Reporting**: [ ] Chưa triển khai.
 - **Phase 9 — PWA và Mobile**: [ ] Chưa triển khai.
 - **Phase 10 — Hardening**: [ ] Chưa triển khai.
 - **Phase 11 — Production**: [ ] Chưa triển khai.
 
 ## Chi tiết bước tiếp theo
-1. Bắt đầu **Phase 7 — Productivity**:
-   - **Calendar View**: Ngày, Tuần, Tháng, Agenda trên giao diện + xuất lịch `.ics`.
-   - **Time Tracking & Focus Mode / Pomodoro**: `time_entries` (tối đa 1 phiên active/tài khoản, timestamp UTC tại backend, cắt chính xác phiên chạy qua nửa đêm `00:00` VN khi tính theo ngày).
-   - **Global Search & Saved Filters**: `Ctrl+K` / `Cmd+K` Command Palette, server-side pagination, highlight an toàn, `saved_filters`.
-   - **Notes & Attachments**: `notes` (nhanh, ngày, task, dự án, chuyển thành task) và `task_attachments` (public disk cho ảnh, private disk + auth route cho tài liệu nhạy cảm, kiểm tra MIME thực tế, `workapp:cleanup-temp-files`).
+1. Bắt đầu **Phase 8 — Reporting**:
+   - **Dashboard tùy biến**: Nâng cấp widget thống kê hiệu suất, danh sách công việc trì hoãn nhiều lần (`rollover_count >= 3`), thống kê thời gian tập trung.
+   - **Báo cáo tổng hợp (`ReportService`, `ReportController`)**: Báo cáo theo Ngày / Tuần / Tháng / Quý / Năm, hiệu suất dự án & mục tiêu, tính tỷ lệ hoàn thành & đếm công việc distinct chính xác.
+   - **Xuất dữ liệu (`ExportService`)**: Xuất Excel (CSV UTF-8 BOM) / CSV / JSON chuẩn hóa tiếng Việt có dấu.

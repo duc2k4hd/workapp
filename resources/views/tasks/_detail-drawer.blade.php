@@ -21,6 +21,12 @@
             </div>
 
             <div class="flex items-center gap-1">
+                <button type="button"
+                        id="drawer-start-timer-btn"
+                        class="inline-flex h-8 items-center gap-1 rounded-[5px] border border-[#E2E8F0] bg-white px-2 text-[12px] font-medium text-[#2563EB] hover:bg-blue-50 cursor-pointer">
+                    <x-icon name="play" class="h-3.5 w-3.5" />
+                    <span class="hidden sm:inline">Tính giờ</span>
+                </button>
                 <x-icon-button id="drawer-pin-btn" label="Ghim hoặc bỏ ghim" size="sm">
                     <x-icon name="pin" class="h-4 w-4" />
                 </x-icon-button>
@@ -154,6 +160,38 @@
                            placeholder="Thêm công việc con mới..."
                            class="flex-1 rounded-[6px] border border-[#E2E8F0] px-2.5 py-1.5 text-[13px] focus:border-[#2563EB] focus:outline-none">
                     <x-button type="submit" variant="secondary" size="sm">Thêm</x-button>
+                </form>
+            </section>
+
+            {{-- Attachments Section --}}
+            <section class="border-t border-[#E2E8F0] pt-4">
+                <h3 class="mb-2 text-[13.5px] font-semibold text-[#0F172A]">Tài liệu & Hình ảnh đính kèm</h3>
+                <div id="drawer-attachments-list" class="space-y-1.5"></div>
+
+                <form id="drawer-attachment-form" class="mt-2.5 flex items-center gap-2">
+                    <input id="drawer-attachment-file"
+                           type="file"
+                           class="flex-1 text-[12px] text-[#64748B] file:mr-2 file:rounded-[5px] file:border file:border-[#E2E8F0] file:bg-white file:px-2.5 file:py-1 file:text-[12px] file:font-medium file:text-[#0F172A]">
+                    <x-button type="submit" variant="secondary" size="sm">Tải lên</x-button>
+                </form>
+            </section>
+
+            {{-- Reminders Section --}}
+            <section class="border-t border-[#E2E8F0] pt-4">
+                <h3 class="mb-2 text-[13.5px] font-semibold text-[#0F172A]">Nhắc nhở</h3>
+                <div id="drawer-reminders-list" class="space-y-1.5"></div>
+
+                <form id="drawer-reminder-form" class="mt-2.5 flex flex-wrap items-center gap-2">
+                    <input id="drawer-reminder-at"
+                           type="datetime-local"
+                           required
+                           class="h-8 flex-1 rounded-[5px] border border-[#E2E8F0] px-2 text-[12.5px] focus:border-[#2563EB] focus:outline-none">
+                    <select id="drawer-reminder-channel" class="h-8 rounded-[5px] border border-[#E2E8F0] bg-white px-2 text-[12.5px]">
+                        <option value="both">App + Email</option>
+                        <option value="app">Trong ứng dụng</option>
+                        <option value="email">Chỉ Email</option>
+                    </select>
+                    <x-button type="submit" variant="secondary" size="sm">Đặt nhắc</x-button>
                 </form>
             </section>
 

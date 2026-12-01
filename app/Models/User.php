@@ -123,6 +123,30 @@ class User extends Authenticatable
         return $this->hasMany(RecurringRule::class);
     }
 
+    /**
+     * @return HasMany<TimeEntry, $this>
+     */
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class)->latest('started_at');
+    }
+
+    /**
+     * @return HasMany<Note, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class)->latest();
+    }
+
+    /**
+     * @return HasMany<SavedFilter, $this>
+     */
+    public function savedFilters(): HasMany
+    {
+        return $this->hasMany(SavedFilter::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function getOrCreateSetting(): UserSetting
     {
         return $this->setting()->firstOrCreate(

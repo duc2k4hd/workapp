@@ -91,8 +91,8 @@ Xây dựng hệ sinh thái quản lý công việc cá nhân thống nhất (kh
 20. [BACKUP_CONTEXT.md](modules/BACKUP_CONTEXT.md) — Backup, Restore & Thùng rác
 
 ## 14. Trạng thái phát triển hiện tại
-- **Phase hiện tại**: Đã hoàn thành Phase 6 (Notification & Email), chuẩn bị bước sang Phase 7 (Productivity: Calendar, Time Tracking, Search, Notes & Attachments).
-- **Code hiện có**: Foundation (Phase 1) + Core Task (Phase 2) + Daily Plan & Dashboard (Phase 3) + Weekly/Monthly/Goals (Phase 4) + Automation Recurring/Rollover (Phase 5) + Notification & Email Outbox/Dispatcher (Phase 6).
+- **Phase hiện tại**: Đã hoàn thành Phase 7 (Productivity: Calendar, Time Tracking & Focus, Global Search & Saved Filters, Notes & Attachments), chuẩn bị bước sang Phase 8 (Reporting & Exports).
+- **Code hiện có**: Foundation (Phase 1) + Core Task (Phase 2) + Daily Plan & Dashboard (Phase 3) + Weekly/Monthly/Goals (Phase 4) + Automation Recurring/Rollover (Phase 5) + Notification & Email Outbox/Dispatcher (Phase 6) + Productivity Calendar/Focus/Search/Notes/Attachments (Phase 7).
 - **Tiến độ chi tiết**: Xem [PROGRESS.md](PROGRESS.md) và [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
 
 ## 15. Giới hạn không được phép vi phạm

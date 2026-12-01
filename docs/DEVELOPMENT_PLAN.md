@@ -60,12 +60,12 @@
 - **Test**: `NotificationTest` (54/54 tests toàn suite pass).
 
 ## Phase 7 — Productivity
-- [ ] Calendar View (Ngày, Tuần, Tháng, Agenda, xuất ICS).
-- [ ] Time Tracking (`time_entries`, 1 phiên active, xử lý qua nửa đêm) + Focus Mode + Pomodoro.
-- [ ] Global Search & Command Palette (`Ctrl+K`/`Cmd+K`) + Saved Filters (`saved_filters`).
-- [ ] Notes (`notes`) & Attachments (`task_attachments`, public/private disk, preview, `workapp:cleanup-temp-files`).
+- [x] Calendar View (Ngày, Tuần, Tháng, Agenda, kéo thả đổi ngày, xuất ICS).
+- [x] Time Tracking (`time_entries`, 1 phiên active, xử lý qua nửa đêm) + Focus Mode + Pomodoro + Mini timer trên Topbar.
+- [x] Global Search & Command Palette (`Ctrl+K`/`Cmd+K`) + Saved Filters (`saved_filters`).
+- [x] Notes (`notes`, pin, chuyển thành công việc) & Attachments (`task_attachments`, public/private disk, preview/download, `workapp:cleanup-temp-files`).
 - **Dependency**: Phase 2, 3.
-- **Test**: Time tracking midnight split tests, Search & Filter tests, Attachment security tests.
+- **Test**: `CalendarAndSearchTest`, `TimeTrackingTest`, `NoteAndAttachmentTest` (62/62 tests toàn suite pass).
 
 ## Phase 8 — Reporting
 - [ ] Dashboard hoàn chỉnh (tùy chỉnh widget).

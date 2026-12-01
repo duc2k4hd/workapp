@@ -57,3 +57,8 @@ Schedule::command('workapp:send-monthly-reports')
     ->monthlyOn(1, '00:15')
     ->timezone($appTimezone)
     ->withoutOverlapping();
+
+Schedule::command('workapp:cleanup-temp-files')
+    ->dailyAt('03:30')
+    ->timezone($appTimezone)
+    ->withoutOverlapping();

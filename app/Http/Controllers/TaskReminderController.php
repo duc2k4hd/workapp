@@ -35,7 +35,13 @@ class TaskReminderController extends Controller
         ]);
 
         if ($request->expectsJson()) {
-            return response()->json(['reminder' => $reminder], 201);
+            return response()->json([
+                'reminder' => [
+                    'id' => $reminder->id,
+                    'remind_at_formatted' => DateTimeHelper::formatDateTime($reminder->remind_at),
+                    'channel' => $reminder->channel,
+                ],
+            ], 201);
         }
 
         return back()->with('status', 'Đã đặt nhắc nhở công việc.');

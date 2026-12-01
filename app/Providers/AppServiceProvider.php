@@ -40,7 +40,8 @@ class AppServiceProvider extends ServiceProvider
             $user = Auth::user();
             if ($user === null) {
                 $view->with('shellProjects', collect())
-                    ->with('unreadNotificationCount', 0);
+                    ->with('unreadNotificationCount', 0)
+                    ->with('activeTimeEntry', null);
 
                 return;
             }
@@ -51,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
             )->with(
                 'unreadNotificationCount',
                 $user->unreadNotifications()->count()
+            )->with(
+                'activeTimeEntry',
+                $user->timeEntries()->whereNull('ended_at')->with('task:id,title')->latest('id')->first()
             );
         });
     }

@@ -11,6 +11,9 @@ const WorkApp = {
         this.bindBulkActions();
         this.bindKanbanInteractions();
         this.bindDrawerInteractions();
+        this.bindCommandPalette();
+        this.bindLiveTimers();
+        this.bindCalendarInteractions();
         this.autoDismissFlashToasts();
     },
 
@@ -571,6 +574,8 @@ const WorkApp = {
 
         this.renderDrawerChecklists(task.checklists || []);
         this.renderDrawerSubtasks(task.subtasks || []);
+        this.renderDrawerAttachments(task.attachments || []);
+        this.renderDrawerReminders(task.reminders || []);
         this.renderDrawerRollovers(task.rollovers || []);
         this.renderDrawerActivities(task.activities || []);
     },
@@ -780,6 +785,111 @@ const WorkApp = {
         });
     },
 
+    renderDrawerAttachments(attachments) {
+        const listEl = document.getElementById('drawer-attachments-list');
+        if (!listEl) {
+            return;
+        }
+        listEl.innerHTML = '';
+
+        if (attachments.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'text-[12.5px] text-[#64748B]';
+            empty.textContent = 'Chưa có tệp đính kèm.';
+            listEl.appendChild(empty);
+            return;
+        }
+
+        attachments.forEach((att) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[12.5px]';
+
+            const left = document.createElement('div');
+            left.className = 'flex min-w-0 flex-1 items-center gap-2';
+
+            if (att.is_image && att.preview_url) {
+                const img = document.createElement('img');
+                img.src = att.preview_url;
+                img.alt = att.original_name;
+                img.className = 'h-7 w-7 shrink-0 rounded object-cover border border-[#E2E8F0]';
+                left.appendChild(img);
+            }
+
+            const link = document.createElement('a');
+            link.href = att.download_url;
+            link.className = 'truncate font-medium text-[#0F172A] hover:text-[#2563EB] hover:underline';
+            link.textContent = att.original_name;
+            left.appendChild(link);
+
+            const size = document.createElement('span');
+            size.className = 'shrink-0 text-[11px] text-[#64748B]';
+            size.textContent = att.size || '';
+            left.appendChild(size);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'shrink-0 rounded px-1.5 py-0.5 text-[12px] text-[#94A3B8] hover:text-[#DC2626] cursor-pointer';
+            delBtn.textContent = '×';
+            delBtn.setAttribute('aria-label', 'Xóa tệp đính kèm');
+            delBtn.addEventListener('click', async () => {
+                const res = await this.apiFetch(`/attachments/${att.id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    this.currentTask.attachments = this.currentTask.attachments.filter((a) => a.id !== att.id);
+                    this.renderDrawerAttachments(this.currentTask.attachments);
+                    this.toast('Đã xóa tệp đính kèm.', 'info');
+                }
+            });
+
+            row.appendChild(left);
+            row.appendChild(delBtn);
+            listEl.appendChild(row);
+        });
+    },
+
+    renderDrawerReminders(reminders) {
+        const listEl = document.getElementById('drawer-reminders-list');
+        if (!listEl) {
+            return;
+        }
+        listEl.innerHTML = '';
+
+        if (reminders.length === 0) {
+            const empty = document.createElement('p');
+            empty.className = 'text-[12.5px] text-[#64748B]';
+            empty.textContent = 'Chưa đặt lịch nhắc nhở.';
+            listEl.appendChild(empty);
+            return;
+        }
+
+        const channelLabels = { both: 'App + Email', app: 'Trong app', email: 'Email' };
+
+        reminders.forEach((rem) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 rounded-[5px] border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-[12.5px]';
+
+            const left = document.createElement('span');
+            left.className = 'text-[#0F172A]';
+            left.textContent = `${rem.remind_at_formatted} (${channelLabels[rem.channel] || rem.channel})`;
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'rounded px-1.5 py-0.5 text-[12px] text-[#94A3B8] hover:text-[#DC2626] cursor-pointer';
+            delBtn.textContent = '×';
+            delBtn.setAttribute('aria-label', 'Xóa nhắc nhở');
+            delBtn.addEventListener('click', async () => {
+                const res = await this.apiFetch(`/reminders/${rem.id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    this.currentTask.reminders = this.currentTask.reminders.filter((r) => r.id !== rem.id);
+                    this.renderDrawerReminders(this.currentTask.reminders);
+                }
+            });
+
+            row.appendChild(left);
+            row.appendChild(delBtn);
+            listEl.appendChild(row);
+        });
+    },
+
     bindDrawerInteractions() {
         const form = document.getElementById('drawer-task-form');
         if (form) {
@@ -941,6 +1051,309 @@ const WorkApp = {
                 this.currentTask.subtasks.push(res.data.task);
                 this.renderDrawerSubtasks(this.currentTask.subtasks);
             }
+        });
+
+        document.getElementById('drawer-start-timer-btn')?.addEventListener('click', async () => {
+            if (!this.currentTask) {
+                return;
+            }
+            const res = await this.apiFetch('/time-entries/start', {
+                method: 'POST',
+                body: JSON.stringify({
+                    task_id: this.currentTask.id,
+                    mode: 'timer',
+                }),
+            });
+            if (res.ok) {
+                this.toast('Đã bắt đầu tính giờ cho công việc.');
+                window.setTimeout(() => window.location.reload(), 400);
+            } else {
+                this.toast(res.data.message || 'Không thể bắt đầu tính giờ.', 'error');
+            }
+        });
+
+        document.getElementById('drawer-attachment-form')?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!this.currentTask) {
+                return;
+            }
+            const fileInput = document.getElementById('drawer-attachment-file');
+            if (!fileInput?.files?.length) {
+                return;
+            }
+            const formData = new FormData();
+            formData.append('attachable_type', 'task');
+            formData.append('attachable_id', String(this.currentTask.id));
+            formData.append('file', fileInput.files[0]);
+
+            const res = await this.apiFetch('/attachments', {
+                method: 'POST',
+                body: formData,
+            });
+            if (res.ok && res.data.attachment) {
+                fileInput.value = '';
+                this.currentTask.attachments.unshift(res.data.attachment);
+                this.renderDrawerAttachments(this.currentTask.attachments);
+                this.toast('Đã tải lên tệp đính kèm.');
+            } else {
+                this.toast(res.data.message || 'Tệp không hợp lệ hoặc vượt quá giới hạn.', 'error');
+            }
+        });
+
+        document.getElementById('drawer-reminder-form')?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!this.currentTask) {
+                return;
+            }
+            const atInput = document.getElementById('drawer-reminder-at');
+            const channelSelect = document.getElementById('drawer-reminder-channel');
+            if (!atInput?.value) {
+                return;
+            }
+            const res = await this.apiFetch(`/tasks/${this.currentTask.id}/reminders`, {
+                method: 'POST',
+                body: JSON.stringify({
+                    remind_at: atInput.value,
+                    channel: channelSelect?.value || 'both',
+                }),
+            });
+            if (res.ok && res.data.reminder) {
+                atInput.value = '';
+                this.currentTask.reminders.push(res.data.reminder);
+                this.renderDrawerReminders(this.currentTask.reminders);
+                this.toast('Đã đặt lịch nhắc nhở.');
+            } else {
+                this.toast(res.data.message || 'Không thể đặt nhắc nhở.', 'error');
+            }
+        });
+    },
+
+    bindCommandPalette() {
+        const palette = document.getElementById('app-command-palette');
+        const input = document.getElementById('command-palette-input');
+        const resultsEl = document.getElementById('command-palette-results');
+        if (!palette || !input || !resultsEl) {
+            return;
+        }
+
+        let debounceTimer = null;
+        let abortController = null;
+
+        const openPalette = () => {
+            this.openOverlay('app-command-palette');
+            window.setTimeout(() => input.focus(), 20);
+        };
+
+        document.addEventListener('click', (event) => {
+            if (event.target.closest('[data-open-overlay="app-command-palette"]')) {
+                window.setTimeout(() => input.focus(), 20);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                if (palette.classList.contains('hidden')) {
+                    openPalette();
+                } else {
+                    this.closeOverlay('app-command-palette');
+                }
+            }
+        });
+
+        const renderSection = (title, items, makeLink) => {
+            if (!items || items.length === 0) {
+                return null;
+            }
+            const wrap = document.createElement('div');
+            wrap.className = 'mb-2';
+            const heading = document.createElement('p');
+            heading.className = 'px-2 py-1 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase';
+            heading.textContent = title;
+            wrap.appendChild(heading);
+
+            items.forEach((item) => {
+                wrap.appendChild(makeLink(item));
+            });
+            return wrap;
+        };
+
+        input.addEventListener('input', () => {
+            const q = input.value.trim();
+            window.clearTimeout(debounceTimer);
+
+            if (q === '') {
+                resultsEl.innerHTML = '';
+                const hint = document.createElement('p');
+                hint.className = 'px-2 py-3 text-center';
+                hint.textContent = 'Nhập từ khóa để tìm nhanh trong toàn bộ dữ liệu...';
+                resultsEl.appendChild(hint);
+                return;
+            }
+
+            debounceTimer = window.setTimeout(async () => {
+                if (abortController) {
+                    abortController.abort();
+                }
+                abortController = new AbortController();
+
+                try {
+                    const response = await fetch(`/api/search?q=${encodeURIComponent(q)}`, {
+                        headers: { Accept: 'application/json' },
+                        signal: abortController.signal,
+                    });
+                    if (!response.ok) {
+                        return;
+                    }
+                    const payload = await response.json();
+                    const resData = payload.results || payload || {};
+                    resultsEl.innerHTML = '';
+
+                    const groups = [
+                        renderSection('Công việc', resData.tasks, (t) => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'flex w-full items-center justify-between rounded-[5px] px-2.5 py-1.5 text-left text-[#0F172A] hover:bg-[#F8FAFC] cursor-pointer';
+                            btn.addEventListener('click', () => {
+                                this.closeOverlay('app-command-palette');
+                                if (document.getElementById('app-task-drawer')) {
+                                    this.openTaskDrawer(t.id);
+                                } else {
+                                    window.location.href = `/tasks?q=${encodeURIComponent(t.title)}`;
+                                }
+                            });
+                            const name = document.createElement('span');
+                            name.className = 'truncate font-medium';
+                            name.textContent = t.title;
+                            const badge = document.createElement('span');
+                            badge.className = 'ml-2 shrink-0 text-[11px] text-[#64748B]';
+                            badge.textContent = `${t.priority || ''} ${t.scheduled_date_formatted || ''}`.trim();
+                            btn.appendChild(name);
+                            btn.appendChild(badge);
+                            return btn;
+                        }),
+                        renderSection('Dự án', resData.projects, (p) => {
+                            const a = document.createElement('a');
+                            a.href = p.url;
+                            a.className = 'flex items-center justify-between rounded-[5px] px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F8FAFC]';
+                            const name = document.createElement('span');
+                            name.className = 'truncate font-medium';
+                            name.textContent = p.name;
+                            a.appendChild(name);
+                            return a;
+                        }),
+                        renderSection('Mục tiêu', resData.goals, (g) => {
+                            const a = document.createElement('a');
+                            a.href = g.url;
+                            a.className = 'flex items-center justify-between rounded-[5px] px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F8FAFC]';
+                            const name = document.createElement('span');
+                            name.className = 'truncate font-medium';
+                            name.textContent = g.title;
+                            a.appendChild(name);
+                            return a;
+                        }),
+                        renderSection('Ghi chú', resData.notes, (n) => {
+                            const a = document.createElement('a');
+                            a.href = n.url;
+                            a.className = 'flex items-center justify-between rounded-[5px] px-2.5 py-1.5 text-[#0F172A] hover:bg-[#F8FAFC]';
+                            const name = document.createElement('span');
+                            name.className = 'truncate font-medium';
+                            name.textContent = n.title;
+                            a.appendChild(name);
+                            return a;
+                        }),
+                    ].filter(Boolean);
+
+                    if (groups.length === 0) {
+                        const empty = document.createElement('p');
+                        empty.className = 'px-2 py-3 text-center';
+                        empty.textContent = 'Không tìm thấy kết quả phù hợp.';
+                        resultsEl.appendChild(empty);
+                    } else {
+                        groups.forEach((g) => resultsEl.appendChild(g));
+                    }
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        resultsEl.textContent = 'Không thể tìm kiếm lúc này.';
+                    }
+                }
+            }, 220);
+        });
+    },
+
+    bindLiveTimers() {
+        const nodes = Array.from(document.querySelectorAll('[data-live-timer]'));
+        if (nodes.length === 0) {
+            return;
+        }
+
+        const formatHms = (totalSeconds) => {
+            const sec = Math.max(0, Math.floor(totalSeconds));
+            const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        };
+
+        window.setInterval(() => {
+            nodes.forEach((el) => {
+                if (el.getAttribute('data-running') !== '1') {
+                    return;
+                }
+                const next = Number(el.getAttribute('data-elapsed') || '0') + 1;
+                el.setAttribute('data-elapsed', String(next));
+                el.textContent = formatHms(next);
+            });
+        }, 1000);
+    },
+
+    bindCalendarInteractions() {
+        const cells = document.querySelectorAll('[data-calendar-cell]');
+        if (cells.length === 0) {
+            return;
+        }
+
+        let draggedTaskId = null;
+
+        document.querySelectorAll('[data-calendar-task]').forEach((card) => {
+            card.setAttribute('draggable', 'true');
+            card.addEventListener('dragstart', (event) => {
+                draggedTaskId = card.getAttribute('data-calendar-task');
+                event.dataTransfer?.setData('text/plain', draggedTaskId || '');
+            });
+        });
+
+        cells.forEach((cell) => {
+            cell.addEventListener('dragover', (event) => {
+                event.preventDefault();
+                cell.classList.add('ring-2', 'ring-[#2563EB]');
+            });
+
+            cell.addEventListener('dragleave', () => {
+                cell.classList.remove('ring-2', 'ring-[#2563EB]');
+            });
+
+            cell.addEventListener('drop', async (event) => {
+                event.preventDefault();
+                cell.classList.remove('ring-2', 'ring-[#2563EB]');
+                const taskId = draggedTaskId || event.dataTransfer?.getData('text/plain');
+                const targetDate = cell.getAttribute('data-calendar-cell');
+                if (!taskId || !targetDate) {
+                    return;
+                }
+
+                const res = await this.apiFetch(`/calendar/tasks/${taskId}/move`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ scheduled_date: targetDate }),
+                });
+
+                if (res.ok) {
+                    this.toast('Đã chuyển ngày thực hiện công việc.');
+                    window.setTimeout(() => window.location.reload(), 250);
+                } else {
+                    this.toast(res.data.message || 'Không thể chuyển ngày.', 'error');
+                }
+            });
         });
     },
 

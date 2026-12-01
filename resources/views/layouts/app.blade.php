@@ -102,6 +102,18 @@
                     <span class="sidebar-label truncate">Công Việc Định Kỳ</span>
                 </a>
 
+                <a href="{{ route('calendar.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('calendar.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="calendar-days" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Lịch Công Việc</span>
+                </a>
+
+                <a href="{{ route('focus.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('focus.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="clock" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Focus & Tính Giờ</span>
+                </a>
+
                 <p class="sidebar-section-title px-2.5 pt-4 pb-1 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
                     Tổ chức
                 </p>
@@ -116,6 +128,18 @@
                    class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('goals.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
                     <x-icon name="flag" class="h-4 w-4 shrink-0" />
                     <span class="sidebar-label truncate">Mục Tiêu</span>
+                </a>
+
+                <a href="{{ route('notes.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('notes.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="file-text" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Ghi Chú</span>
+                </a>
+
+                <a href="{{ route('search.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('search.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="search" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Tìm Kiếm</span>
                 </a>
 
                 <a href="{{ route('daily-plan.history') }}"
@@ -198,6 +222,29 @@
                 </div>
 
                 <div class="flex items-center gap-2">
+                    @if (!empty($activeTimeEntry))
+                        <a href="{{ route('focus.index') }}"
+                           title="Phiên tập trung đang mở"
+                           class="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-blue-200 bg-blue-50 px-2.5 text-[12px] font-semibold text-[#2563EB] hover:bg-blue-100">
+                            <span class="h-2 w-2 rounded-full {{ $activeTimeEntry->isRunning() ? 'bg-[#16A34A] animate-pulse' : 'bg-[#D97706]' }}"></span>
+                            <span class="tabular-nums"
+                                  data-live-timer
+                                  data-elapsed="{{ $activeTimeEntry->liveElapsedSeconds() }}"
+                                  data-running="{{ $activeTimeEntry->isRunning() ? '1' : '0' }}">
+                                {{ gmdate('H:i:s', $activeTimeEntry->liveElapsedSeconds()) }}
+                            </span>
+                        </a>
+                    @endif
+
+                    <button type="button"
+                            data-open-overlay="app-command-palette"
+                            aria-label="Tìm nhanh (Ctrl+K)"
+                            class="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-[#E2E8F0] bg-white px-2.5 text-[12.5px] text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A] cursor-pointer">
+                        <x-icon name="search" class="h-3.5 w-3.5" />
+                        <span class="hidden sm:inline">Tìm nhanh</span>
+                        <kbd class="hidden rounded border border-[#E2E8F0] bg-[#F8FAFC] px-1 text-[10px] font-medium text-[#64748B] md:inline">Ctrl+K</kbd>
+                    </button>
+
                     <a href="{{ route('notifications.index') }}"
                        aria-label="Trung tâm thông báo"
                        class="relative inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A]">
@@ -299,10 +346,10 @@
             <span>Thêm</span>
         </button>
 
-        <a href="{{ route('tasks.index') }}"
-           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('tasks.*') ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
-            <x-icon name="check-square" class="h-5 w-5" />
-            <span>Công Việc</span>
+        <a href="{{ route('calendar.index') }}"
+           class="flex min-h-[52px] min-w-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium {{ request()->routeIs('calendar.*') ? 'text-[#2563EB]' : 'text-[#64748B]' }}">
+            <x-icon name="calendar-days" class="h-5 w-5" />
+            <span>Lịch</span>
         </a>
 
         <button type="button"
@@ -315,6 +362,22 @@
 
     <x-bottom-sheet id="mobile-more-sheet" title="Menu Chức Năng">
         <div class="space-y-1">
+            <a href="{{ route('tasks.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="check-square" class="h-5 w-5 text-[#64748B]" />
+                <span>Tất Cả Công Việc</span>
+            </a>
+            <a href="{{ route('focus.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="clock" class="h-5 w-5 text-[#64748B]" />
+                <span>Focus & Tính Giờ</span>
+            </a>
+            <a href="{{ route('notes.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="file-text" class="h-5 w-5 text-[#64748B]" />
+                <span>Ghi Chú</span>
+            </a>
+            <a href="{{ route('search.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="search" class="h-5 w-5 text-[#64748B]" />
+                <span>Tìm Kiếm</span>
+            </a>
             <a href="{{ route('projects.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="folder" class="h-5 w-5 text-[#64748B]" />
                 <span>Dự Án</span>
@@ -415,6 +478,37 @@
             </div>
         </form>
     </x-modal>
+
+    {{-- Command Palette Modal (Ctrl+K) --}}
+    <div id="app-command-palette"
+         data-overlay-backdrop
+         class="fixed inset-0 z-50 hidden bg-slate-900/40 px-3 pt-16"
+         role="dialog"
+         aria-modal="true"
+         aria-label="Tìm kiếm nhanh">
+        <div class="mx-auto w-full max-w-xl overflow-hidden rounded-[8px] border border-[#E2E8F0] bg-white shadow-xl">
+            <div class="flex items-center gap-2 border-b border-[#E2E8F0] px-3.5 py-2.5">
+                <x-icon name="search" class="h-4 w-4 shrink-0 text-[#64748B]" />
+                <input id="command-palette-input"
+                       type="search"
+                       placeholder="Tìm công việc, dự án, mục tiêu, ghi chú..."
+                       autocomplete="off"
+                       class="flex-1 text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none">
+                <button type="button"
+                        data-close-overlay="app-command-palette"
+                        class="rounded border border-[#E2E8F0] px-1.5 py-0.5 text-[11px] text-[#64748B] hover:bg-[#F8FAFC] cursor-pointer">
+                    ESC
+                </button>
+            </div>
+            <div id="command-palette-results" class="max-h-80 overflow-y-auto p-2 text-[13px] text-[#64748B]">
+                <p class="px-2 py-3 text-center">Nhập từ khóa để tìm nhanh trong toàn bộ dữ liệu...</p>
+            </div>
+            <div class="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-[11.5px] text-[#64748B]">
+                <span>Phím tắt: Ctrl+K</span>
+                <a href="{{ route('search.index') }}" class="font-medium text-[#2563EB] hover:underline">Mở trang tìm kiếm đầy đủ →</a>
+            </div>
+        </div>
+    </div>
 
     <x-confirm-dialog />
 

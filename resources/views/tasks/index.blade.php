@@ -106,6 +106,47 @@
             @endif
         </form>
 
+        {{-- Saved Filters --}}
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-medium text-[#64748B]">Bộ lọc đã lưu:</span>
+                @forelse ($savedFilters ?? [] as $savedFilter)
+                    <div class="inline-flex items-center overflow-hidden rounded-full border border-[#E2E8F0] bg-white">
+                        <a href="{{ route('tasks.index', $savedFilter->criteria ?? []) }}"
+                           class="px-2.5 py-0.5 font-medium text-[#0F172A] hover:bg-[#F8FAFC] hover:text-[#2563EB]">
+                            {{ $savedFilter->name }}
+                        </a>
+                        <form method="POST" action="{{ route('saved-filters.destroy', $savedFilter) }}" class="inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                    aria-label="Xóa bộ lọc {{ $savedFilter->name }}"
+                                    class="border-l border-[#E2E8F0] px-1.5 py-0.5 text-[#94A3B8] hover:text-[#DC2626] cursor-pointer">
+                                ×
+                            </button>
+                        </form>
+                    </div>
+                @empty
+                    <span class="text-[#94A3B8]">Chưa có bộ lọc nào</span>
+                @endforelse
+            </div>
+
+            <form method="POST" action="{{ route('saved-filters.store') }}" class="flex items-center gap-1.5">
+                @csrf
+                @foreach (['scope' => $scope, 'view' => $viewMode, 'q' => request('q'), 'priority' => request('priority'), 'project_id' => request('project_id'), 'tag_id' => request('tag_id'), 'group' => $groupBy] as $cKey => $cVal)
+                    @if ($cVal !== null && $cVal !== '')
+                        <input type="hidden" name="criteria[{{ $cKey }}]" value="{{ $cVal }}">
+                    @endif
+                @endforeach
+                <input type="text"
+                       name="name"
+                       required
+                       placeholder="Lưu bộ lọc hiện tại..."
+                       class="h-7 w-40 rounded-[5px] border border-[#E2E8F0] bg-white px-2 text-[12px] focus:border-[#2563EB] focus:outline-none">
+                <x-button type="submit" variant="secondary" size="sm">Lưu</x-button>
+            </form>
+        </div>
+
         {{-- Bulk Action Bar (hiện khi chọn >= 1 task) --}}
         <form id="bulk-actions-bar"
               method="POST"

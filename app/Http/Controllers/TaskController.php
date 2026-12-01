@@ -82,6 +82,7 @@ class TaskController extends Controller
             'tasks' => $tasks,
             'projects' => $projects,
             'tags' => $tags,
+            'savedFilters' => $user->savedFilters()->get(),
             'scope' => $scope,
             'viewMode' => $viewMode,
             'groupBy' => $groupBy,
@@ -103,6 +104,8 @@ class TaskController extends Controller
             'tags:id,name,color',
             'checklists',
             'subtasks' => fn ($q) => $q->withCount('checklists'),
+            'attachments',
+            'reminders' => fn ($q) => $q->where('status', 'pending'),
             'rollovers' => fn ($q) => $q->limit(15),
             'activities' => fn ($q) => $q->limit(25),
         ]);
@@ -471,6 +474,23 @@ class TaskController extends Controller
                     'from_date_formatted' => DateTimeHelper::formatDate($r->from_date),
                     'to_date_formatted' => DateTimeHelper::formatDate($r->to_date),
                     'trigger_type' => $r->trigger_type,
+                ])->values()->all()
+                : [],
+            'attachments' => $task->relationLoaded('attachments')
+                ? $task->attachments->map(fn ($att): array => [
+                    'id' => $att->id,
+                    'original_name' => $att->original_name,
+                    'size' => $att->formattedSize(),
+                    'is_image' => $att->isImage(),
+                    'preview_url' => $att->previewUrl(),
+                    'download_url' => route('attachments.download', $att),
+                ])->values()->all()
+                : [],
+            'reminders' => $task->relationLoaded('reminders')
+                ? $task->reminders->map(fn ($rem): array => [
+                    'id' => $rem->id,
+                    'remind_at_formatted' => DateTimeHelper::formatDateTime($rem->remind_at),
+                    'channel' => $rem->channel,
                 ])->values()->all()
                 : [],
         ];
