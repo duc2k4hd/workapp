@@ -53,7 +53,7 @@
                 </x-icon-button>
             </div>
 
-            <nav class="flex-1 space-y-0.5 overflow-y-auto p-2" aria-label="Điều hướng chính">
+            <nav class="no-scrollbar flex-1 space-y-0.5 overflow-y-auto p-2" aria-label="Điều hướng chính">
                 <p class="sidebar-section-title px-2.5 pt-2 pb-1 text-[11px] font-semibold tracking-wider text-[#64748B] uppercase">
                     Công việc
                 </p>
@@ -345,7 +345,7 @@
             </header>
 
             {{-- Main Content --}}
-            <main class="flex-1 bg-white px-3 py-4 pb-20 md:overflow-y-auto md:px-6 md:py-5 md:pb-6">
+            <main class="no-scrollbar flex-1 bg-white px-3 py-4 pb-20 md:overflow-y-auto md:px-6 md:py-5 md:pb-6">
                 <div id="pwa-update-banner" class="mb-3 hidden items-center justify-between gap-2 rounded-[6px] border border-blue-200 bg-blue-50 px-3 py-2 text-[12.5px] text-[#0F172A]">
                     <span>Đã có phiên bản ứng dụng mới.</span>
                     <button type="button" id="pwa-reload-btn" class="rounded-[5px] bg-[#2563EB] px-2.5 py-1 text-[12px] font-medium text-white hover:bg-[#1D4ED8] cursor-pointer">
