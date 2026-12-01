@@ -8,11 +8,14 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\ChecklistController;
 use App\Http\Controllers\DailyPlanController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GoalController;
+use App\Http\Controllers\MonthlyPlanController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TrashController;
+use App\Http\Controllers\WeeklyPlanController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -46,6 +49,40 @@ Route::middleware('auth')->group(function (): void {
         Route::delete('/{dailyPlan}/tasks/{task}', [DailyPlanController::class, 'removeTask'])->name('tasks.remove');
         Route::patch('/{dailyPlan}/tasks/{task}/top-priority', [DailyPlanController::class, 'toggleTopPriority'])->name('tasks.top-priority');
         Route::post('/{dailyPlan}/copy-to', [DailyPlanController::class, 'copyFromDate'])->name('copy-to');
+    });
+
+    Route::prefix('weekly-plan')->name('weekly-plan.')->group(function (): void {
+        Route::get('/', [WeeklyPlanController::class, 'index'])->name('index');
+        Route::post('/ensure', [WeeklyPlanController::class, 'ensure'])->name('ensure');
+        Route::post('/confirm', [WeeklyPlanController::class, 'confirm'])->name('confirm');
+        Route::put('/{weeklyPlan}', [WeeklyPlanController::class, 'update'])->name('update');
+        Route::post('/{weeklyPlan}/close', [WeeklyPlanController::class, 'close'])->name('close');
+        Route::post('/tasks', [WeeklyPlanController::class, 'addTask'])->name('tasks.add');
+        Route::patch('/{weeklyPlan}/tasks/{task}/assign-date', [WeeklyPlanController::class, 'assignDate'])->name('tasks.assign-date');
+        Route::delete('/{weeklyPlan}/tasks/{task}', [WeeklyPlanController::class, 'removeTask'])->name('tasks.remove');
+    });
+
+    Route::prefix('monthly-plan')->name('monthly-plan.')->group(function (): void {
+        Route::get('/', [MonthlyPlanController::class, 'index'])->name('index');
+        Route::post('/ensure', [MonthlyPlanController::class, 'ensure'])->name('ensure');
+        Route::post('/confirm', [MonthlyPlanController::class, 'confirm'])->name('confirm');
+        Route::put('/{monthlyPlan}', [MonthlyPlanController::class, 'update'])->name('update');
+        Route::post('/{monthlyPlan}/close', [MonthlyPlanController::class, 'close'])->name('close');
+        Route::post('/tasks', [MonthlyPlanController::class, 'addTask'])->name('tasks.add');
+        Route::delete('/{monthlyPlan}/tasks/{task}', [MonthlyPlanController::class, 'removeTask'])->name('tasks.remove');
+    });
+
+    Route::prefix('goals')->name('goals.')->group(function (): void {
+        Route::get('/', [GoalController::class, 'index'])->name('index');
+        Route::post('/', [GoalController::class, 'store'])->name('store');
+        Route::get('/{goal}', [GoalController::class, 'show'])->name('show');
+        Route::put('/{goal}', [GoalController::class, 'update'])->name('update');
+        Route::delete('/{goal}', [GoalController::class, 'destroy'])->name('destroy');
+        Route::post('/{goal}/milestones', [GoalController::class, 'storeMilestone'])->name('milestones.store');
+        Route::patch('/milestones/{milestone}/toggle', [GoalController::class, 'toggleMilestone'])->name('milestones.toggle');
+        Route::delete('/milestones/{milestone}', [GoalController::class, 'destroyMilestone'])->name('milestones.destroy');
+        Route::post('/{goal}/tasks', [GoalController::class, 'attachTask'])->name('tasks.attach');
+        Route::delete('/{goal}/tasks/{task}', [GoalController::class, 'detachTask'])->name('tasks.detach');
     });
 
     Route::prefix('tasks')->name('tasks.')->group(function (): void {

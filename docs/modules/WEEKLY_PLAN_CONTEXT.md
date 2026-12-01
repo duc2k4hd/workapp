@@ -1,18 +1,16 @@
 # Module Context: WEEKLY_PLAN (Kế Hoạch Tuần)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 4)
+- **Trạng thái**: `[x] Đã triển khai và kiểm thử thành công` (Phase 4)
 - **Mục tiêu**: Lập kế hoạch và phân bổ khối lượng công việc cho tuần (Thứ Hai – Chủ Nhật), đồng bộ `task_id` với kế hoạch ngày.
-- **Phạm vi**: Tạo kế hoạch tuần, mục tiêu tuần, thêm task, phân bổ vào từng ngày trong tuần hoặc để chưa phân bổ, kéo thả chuyển ngày, xem khối lượng mỗi ngày, tổng kết tuần, lập kế hoạch tuần tiếp theo.
-- **Business Rules**:
-  - `week_start_date` luôn là Thứ Hai, `week_end_date` là Chủ Nhật.
-  - Tham chiếu cùng `task_id` với `daily_plans`, không tạo task trùng.
-  - Thống kê tuần không đếm trùng `task_id` dù task xuất hiện ở nhiều ngày (do rollover).
-- **Data Model & Relationships**: `weekly_plans` (`UNIQUE(user_id, week_start_date)`) hasMany `weekly_plan_tasks` belongsTo `tasks`.
-- **Thành phần dự kiến**: `WeeklyPlanController`, `WeeklyPlanService`, `WeeklyPlanRequest`.
-- **Luồng Frontend**: Desktop hiển thị 7 cột ngày + cột chưa phân bổ; Mobile dùng horizontal date selector + danh sách agenda theo ngày.
-- **Validation**: `week_start_date` phải là ngày Thứ Hai; `assigned_date` nằm trong `[week_start_date, week_end_date]`.
-- **Module phụ thuộc**: `TASK`, `DAILY_PLAN`, `MONTHLY_PLAN`, `REPORT`.
-- **Edge cases**: Tuần giao giữa 2 tháng hoặc 2 năm (29/12 – 04/01), phân bổ task vào ngày đã qua.
-- **Test cases**: Tạo tuần bắt buộc Thứ Hai, phân bổ ngày đồng bộ `tasks.scheduled_date` & `daily_plan_tasks`, thống kê không đếm trùng task rollover trong tuần.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+- **Phạm vi đã triển khai**:
+  - Chuẩn hóa tuần bắt đầu Thứ Hai (`week_start_date`) đến Chủ Nhật (`week_end_date`), ràng buộc `UNIQUE(user_id, week_start_date)`.
+  - Mục tiêu tuần, thêm việc mới hoặc chọn từ Inbox, phân bổ công việc vào từng ngày trong tuần hoặc giữ ở danh sách chưa phân bổ ngày, xác nhận & tổng kết tuần.
+  - Đồng bộ cùng `task_id` khi phân bổ ngày (`tasks.scheduled_date` + `daily_plan_tasks` nếu ngày đó đã có kế hoạch chưa đóng).
+  - Thống kê tuần dựa trên `DISTINCT task_id` (không đếm trùng khi task xuất hiện ở nhiều ngày) và khối lượng từng ngày T2–CN.
+  - Giao diện 7 cột trên desktop / stack agenda theo ngày trên mobile.
+- **Files hiện có**:
+  - `app/Models/{WeeklyPlan,WeeklyPlanTask}.php`, `app/Policies/WeeklyPlanPolicy.php`
+  - `app/Services/WeeklyPlanService.php`, `app/Http/Controllers/WeeklyPlanController.php`
+  - `resources/views/weekly-plans/index.blade.php`
+- **Test cases đã pass**: `tests/Feature/Planning/WeeklyAndMonthlyPlanTest.php` (bao gồm kiểm tra Thứ Hai, validate ngoài tuần, không đếm trùng).
 - **Known issues**: Chưa có.

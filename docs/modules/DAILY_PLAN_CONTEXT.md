@@ -21,5 +21,5 @@
   - `app/Http/Requests/DailyPlans/{AddDailyPlanTaskRequest,CloseDailyPlanRequest}.php`
   - `resources/views/daily-plans/{index,history}.blade.php`
 - **Test cases đã pass**: `tests/Feature/DailyPlans/DailyPlanTest.php` (4 tests).
-- **Chưa hoàn thành**: Kết nối nguồn từ Kế hoạch Tuần/Tháng (Phase 4) và cập nhật snapshot khi Rollover lúc `00:00` (Phase 5).
+- **Chưa hoàn thành**: Cập nhật snapshot khi Rollover lúc `00:00` (Phase 5). Đã kết nối nguồn công việc từ Kế hoạch Tuần/Tháng (Phase 4).
 - **Known issues**: Chưa có.

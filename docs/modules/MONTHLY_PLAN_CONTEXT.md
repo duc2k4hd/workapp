@@ -1,17 +1,14 @@
 # Module Context: MONTHLY_PLAN (Kế Hoạch Tháng)
 
-- **Trạng thái**: `[ ] Chưa triển khai` (Phase 4)
-- **Mục tiêu**: Quản lý mục tiêu tháng, các công việc lớn và phân bổ xuống các tuần/ngày mà không bị sai lệch khi tuần giao tháng/năm.
-- **Phạm vi**: Mục tiêu tháng, chia nhỏ thành task, phân bổ theo tuần, đặt deadline, xem tiến độ tháng, tổng kết tháng, so sánh với tháng trước.
-- **Business Rules**:
-  - Một tuần có thể nằm ở 2 tháng hoặc 2 năm; DB không ép `weekly_plans` thuộc duy nhất 1 `monthly_plan_id`.
-  - Thống kê tháng truy vấn theo khoảng `DATE` thực tế của tháng và `COUNT(DISTINCT task_id)`.
-- **Data Model & Relationships**: `monthly_plans` (`UNIQUE(user_id, year, month)`) hasMany `monthly_plan_tasks` belongsTo `tasks`.
-- **Thành phần dự kiến**: `MonthlyPlanController`, `MonthlyPlanService`, `MonthlyPlanRequest`.
-- **Luồng Frontend**: Màn hình `Kế Hoạch Tháng | Work App` gồm mục tiêu tháng, danh sách task theo tuần, thanh tiến độ & bảng so sánh tháng trước.
-- **Validation**: `year` 2020–2100, `month` 1–12.
-- **Module phụ thuộc**: `TASK`, `WEEKLY_PLAN`, `GOAL`, `REPORT`.
-- **Edge cases**: Tháng 2 năm nhuận, tuần giao tháng, tháng không có dữ liệu tháng trước để so sánh.
-- **Test cases**: Tạo/tổng kết tháng, không đếm trùng task từ tuần giao tháng, so sánh đúng với tháng trước.
-- **Đã hoàn thành**: Chưa. **Chưa hoàn thành**: Toàn bộ module.
+- **Trạng thái**: `[x] Đã triển khai và kiểm thử thành công` (Phase 4)
+- **Mục tiêu**: Quản lý mục tiêu tháng, các công việc lớn phân bổ theo tuần và thống kê chính xác kể cả tuần giao 2 tháng/2 năm.
+- **Phạm vi đã triển khai**:
+  - Kế hoạch tháng (`UNIQUE(user_id, year, month)`), mục tiêu tháng, thêm việc mới hoặc chọn việc có sẵn, gán tuần dự kiến (`target_week_number`), xác nhận & tổng kết tháng.
+  - Thống kê tháng dùng `whereDate` theo khoảng ngày thực tế của tháng và hợp nhất theo `DISTINCT task_id` (với `weekly_plan_tasks` chỉ tính phần `assigned_date` rơi vào tháng đang xem).
+  - So sánh tỷ lệ hoàn thành với tháng trước.
+- **Files hiện có**:
+  - `app/Models/{MonthlyPlan,MonthlyPlanTask}.php`, `app/Policies/MonthlyPlanPolicy.php`
+  - `app/Services/MonthlyPlanService.php`, `app/Http/Controllers/MonthlyPlanController.php`
+  - `resources/views/monthly-plans/index.blade.php`
+- **Test cases đã pass**: `tests/Feature/Planning/WeeklyAndMonthlyPlanTest.php` (bao gồm tuần giao năm `28/12/2026 – 03/01/2027`).
 - **Known issues**: Chưa có.

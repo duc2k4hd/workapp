@@ -14,6 +14,7 @@ use App\Models\Task;
 use App\Services\DailyPlanService;
 use App\Support\DateTimeHelper;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -63,6 +64,30 @@ class DailyPlanController extends Controller
             ->limit(25)
             ->get();
 
+        $weekStart = $dateCarbon->startOfWeek(CarbonInterface::MONDAY)->toDateString();
+        $weeklyCandidates = Task::query()
+            ->where('user_id', $user->id)
+            ->notArchived()
+            ->whereNotIn('status', [TaskStatus::Completed->value, TaskStatus::Cancelled->value])
+            ->when($existingTaskIds !== [], fn ($q) => $q->whereNotIn('id', $existingTaskIds))
+            ->whereHas('weeklyPlanItems.weeklyPlan', fn ($q) => $q
+                ->where('user_id', $user->id)
+                ->whereDate('week_start_date', $weekStart))
+            ->limit(20)
+            ->get(['id', 'title', 'priority']);
+
+        $monthlyCandidates = Task::query()
+            ->where('user_id', $user->id)
+            ->notArchived()
+            ->whereNotIn('status', [TaskStatus::Completed->value, TaskStatus::Cancelled->value])
+            ->when($existingTaskIds !== [], fn ($q) => $q->whereNotIn('id', $existingTaskIds))
+            ->whereHas('monthlyPlanItems.monthlyPlan', fn ($q) => $q
+                ->where('user_id', $user->id)
+                ->where('year', $dateCarbon->year)
+                ->where('month', $dateCarbon->month))
+            ->limit(20)
+            ->get(['id', 'title', 'priority']);
+
         $scheduledWithoutPlan = collect();
         if ($plan === null) {
             $scheduledWithoutPlan = Task::query()
@@ -85,6 +110,8 @@ class DailyPlanController extends Controller
             'tomorrowDate' => CarbonImmutable::parse($todayStr)->addDay()->toDateString(),
             'inboxCandidates' => $inboxCandidates,
             'projectCandidates' => $projectCandidates,
+            'weeklyCandidates' => $weeklyCandidates,
+            'monthlyCandidates' => $monthlyCandidates,
             'scheduledWithoutPlan' => $scheduledWithoutPlan,
             'projects' => $user->projects()->orderBy('name')->get(['id', 'name', 'color']),
             'tags' => $user->tags()->orderBy('name')->get(['id', 'name', 'color']),

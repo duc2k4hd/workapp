@@ -91,6 +91,14 @@ class Task extends Model
     }
 
     /**
+     * @return BelongsTo<Goal, $this>
+     */
+    public function goal(): BelongsTo
+    {
+        return $this->belongsTo(Goal::class);
+    }
+
+    /**
      * @return BelongsTo<Task, $this>
      */
     public function parent(): BelongsTo
@@ -136,6 +144,22 @@ class Task extends Model
     public function dailyPlanItems(): HasMany
     {
         return $this->hasMany(DailyPlanTask::class);
+    }
+
+    /**
+     * @return HasMany<WeeklyPlanTask, $this>
+     */
+    public function weeklyPlanItems(): HasMany
+    {
+        return $this->hasMany(WeeklyPlanTask::class);
+    }
+
+    /**
+     * @return HasMany<MonthlyPlanTask, $this>
+     */
+    public function monthlyPlanItems(): HasMany
+    {
+        return $this->hasMany(MonthlyPlanTask::class);
     }
 
     /**

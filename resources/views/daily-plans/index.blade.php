@@ -260,8 +260,44 @@
                 @endif
             </div>
 
-            {{-- Right Column: Pick from Inbox & Projects --}}
+            {{-- Right Column: Pick from Weekly / Monthly / Inbox / Projects --}}
             <div class="space-y-4">
+                @if ($weeklyCandidates->isNotEmpty())
+                    <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-3.5">
+                        <h3 class="mb-2.5 text-[13.5px] font-semibold text-[#0F172A]">Từ Kế hoạch tuần ({{ $weeklyCandidates->count() }})</h3>
+                        <div class="max-h-48 space-y-1.5 overflow-y-auto">
+                            @foreach ($weeklyCandidates as $candidate)
+                                <form method="POST" action="{{ route('daily-plan.tasks.add') }}" class="flex items-center justify-between gap-2 rounded-[5px] border border-[#E2E8F0] px-2.5 py-1.5 text-[12.5px]">
+                                    @csrf
+                                    <input type="hidden" name="planned_date" value="{{ $dateStr }}">
+                                    <input type="hidden" name="task_id" value="{{ $candidate->id }}">
+                                    <input type="hidden" name="source" value="weekly">
+                                    <span class="min-w-0 flex-1 truncate text-[#0F172A]">{{ $candidate->title }}</span>
+                                    <x-button type="submit" variant="secondary" size="sm">Đưa vào</x-button>
+                                </form>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
+                @if ($monthlyCandidates->isNotEmpty())
+                    <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-3.5">
+                        <h3 class="mb-2.5 text-[13.5px] font-semibold text-[#0F172A]">Từ Kế hoạch tháng ({{ $monthlyCandidates->count() }})</h3>
+                        <div class="max-h-48 space-y-1.5 overflow-y-auto">
+                            @foreach ($monthlyCandidates as $candidate)
+                                <form method="POST" action="{{ route('daily-plan.tasks.add') }}" class="flex items-center justify-between gap-2 rounded-[5px] border border-[#E2E8F0] px-2.5 py-1.5 text-[12.5px]">
+                                    @csrf
+                                    <input type="hidden" name="planned_date" value="{{ $dateStr }}">
+                                    <input type="hidden" name="task_id" value="{{ $candidate->id }}">
+                                    <input type="hidden" name="source" value="monthly">
+                                    <span class="min-w-0 flex-1 truncate text-[#0F172A]">{{ $candidate->title }}</span>
+                                    <x-button type="submit" variant="secondary" size="sm">Đưa vào</x-button>
+                                </form>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
                 <section class="rounded-[6px] border border-[#E2E8F0] bg-white p-3.5">
                     <h3 class="mb-2.5 text-[13.5px] font-semibold text-[#0F172A]">Chọn từ Inbox ({{ $inboxCandidates->count() }})</h3>
                     @if ($inboxCandidates->isEmpty())

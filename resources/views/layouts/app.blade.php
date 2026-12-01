@@ -60,6 +60,18 @@
                     <span class="sidebar-label truncate">Kế Hoạch Ngày</span>
                 </a>
 
+                <a href="{{ route('weekly-plan.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('weekly-plan.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="calendar-days" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Kế Hoạch Tuần</span>
+                </a>
+
+                <a href="{{ route('monthly-plan.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('monthly-plan.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="calendar" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Kế Hoạch Tháng</span>
+                </a>
+
                 <a href="{{ route('tasks.index', ['scope' => 'today']) }}"
                    class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('tasks.*') && $currentScope === 'today' ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
                     <x-icon name="sun" class="h-4 w-4 shrink-0" />
@@ -92,6 +104,12 @@
                    class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('projects.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
                     <x-icon name="folder" class="h-4 w-4 shrink-0" />
                     <span class="sidebar-label truncate">Dự Án</span>
+                </a>
+
+                <a href="{{ route('goals.index') }}"
+                   class="sidebar-nav-item flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[13.5px] font-medium transition-colors {{ request()->routeIs('goals.*') ? 'bg-blue-50 text-[#2563EB]' : 'text-[#0F172A] hover:bg-white' }}">
+                    <x-icon name="flag" class="h-4 w-4 shrink-0" />
+                    <span class="sidebar-label truncate">Mục Tiêu</span>
                 </a>
 
                 <a href="{{ route('daily-plan.history') }}"
@@ -270,6 +288,18 @@
             <a href="{{ route('projects.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="folder" class="h-5 w-5 text-[#64748B]" />
                 <span>Dự Án</span>
+            </a>
+            <a href="{{ route('goals.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="flag" class="h-5 w-5 text-[#64748B]" />
+                <span>Mục Tiêu</span>
+            </a>
+            <a href="{{ route('weekly-plan.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="calendar-days" class="h-5 w-5 text-[#64748B]" />
+                <span>Kế Hoạch Tuần</span>
+            </a>
+            <a href="{{ route('monthly-plan.index') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
+                <x-icon name="calendar" class="h-5 w-5 text-[#64748B]" />
+                <span>Kế Hoạch Tháng</span>
             </a>
             <a href="{{ route('daily-plan.history') }}" class="flex min-h-[44px] items-center gap-3 rounded-[6px] px-3 text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]">
                 <x-icon name="calendar-days" class="h-5 w-5 text-[#64748B]" />

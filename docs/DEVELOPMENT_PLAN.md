@@ -35,12 +35,12 @@
 - **Test**: `DailyPlanTest` (35/35 tests toàn suite pass).
 
 ## Phase 4 — Weekly, Monthly và Goals
-- [ ] Migrations (`weekly_plans`, `weekly_plan_tasks`, `monthly_plans`, `monthly_plan_tasks`, `goals`, `goal_milestones`).
-- [ ] Kế hoạch tuần (7 cột desktop, agenda mobile, kéo/chuyển ngày, tổng kết tuần).
-- [ ] Kế hoạch tháng (mục tiêu tháng, phân bổ tuần giao tháng/năm, tổng kết tháng).
-- [ ] Quản lý mục tiêu & Milestones (3 chế độ tính tiến độ tách biệt).
+- [x] Enums (`GoalHorizon`, `GoalProgressMode`, `GoalStatus`) & Migrations (`goals`, `goal_milestones`, `tasks.goal_id` FK, `weekly_plans`, `weekly_plan_tasks`, `monthly_plans`, `monthly_plan_tasks`).
+- [x] `WeeklyPlanService` & `WeeklyPlanController`: chuẩn hóa Thứ Hai, phân bổ ngày đồng bộ `task_id`, không đếm trùng, 7 cột desktop / agenda mobile, tổng kết tuần.
+- [x] `MonthlyPlanService` & `MonthlyPlanController`: mục tiêu tháng, phân bổ tuần, thống kê theo khoảng ngày thực tế hỗ trợ tuần giao tháng/năm, so sánh tháng trước.
+- [x] `GoalService` & `GoalController`: 3 phương pháp tiến độ tách biệt (`task_count`, `metric`, `manual`), cột mốc (`goal_milestones`), liên kết công việc.
 - **Dependency**: Phase 3.
-- **Test**: Weekly/Monthly linking tests, Cross-month/year week tests, Goal progress tests.
+- **Test**: `WeeklyAndMonthlyPlanTest`, `GoalTest` (40/40 tests toàn suite pass).
 
 ## Phase 5 — Automation (Recurring & Rollover)
 - [ ] Migrations (`recurring_rules`, `task_rollovers`, `scheduler_runs`).

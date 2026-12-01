@@ -75,6 +75,30 @@ class User extends Authenticatable
         return $this->hasMany(DailyPlan::class);
     }
 
+    /**
+     * @return HasMany<WeeklyPlan, $this>
+     */
+    public function weeklyPlans(): HasMany
+    {
+        return $this->hasMany(WeeklyPlan::class);
+    }
+
+    /**
+     * @return HasMany<MonthlyPlan, $this>
+     */
+    public function monthlyPlans(): HasMany
+    {
+        return $this->hasMany(MonthlyPlan::class);
+    }
+
+    /**
+     * @return HasMany<Goal, $this>
+     */
+    public function goals(): HasMany
+    {
+        return $this->hasMany(Goal::class);
+    }
+
     public function getOrCreateSetting(): UserSetting
     {
         return $this->setting()->firstOrCreate(

@@ -337,14 +337,10 @@ class TaskController extends Controller
             'inbox' => $query->whereNull('scheduled_date'),
             'today' => $query->whereDate('scheduled_date', $todayStr),
             'tomorrow' => $query->whereDate('scheduled_date', $today->addDay()->toDateString()),
-            'week' => $query->whereBetween('scheduled_date', [
-                $today->startOfWeek()->toDateString(),
-                $today->endOfWeek()->toDateString(),
-            ]),
-            'month' => $query->whereBetween('scheduled_date', [
-                $today->startOfMonth()->toDateString(),
-                $today->endOfMonth()->toDateString(),
-            ]),
+            'week' => $query->whereDate('scheduled_date', '>=', $today->startOfWeek()->toDateString())
+                ->whereDate('scheduled_date', '<=', $today->endOfWeek()->toDateString()),
+            'month' => $query->whereDate('scheduled_date', '>=', $today->startOfMonth()->toDateString())
+                ->whereDate('scheduled_date', '<=', $today->endOfMonth()->toDateString()),
             'overdue' => $query->overdue(),
             'completed' => $query->where('status', TaskStatus::Completed->value),
             'incomplete' => $query->whereIn('status', [
@@ -415,6 +411,7 @@ class TaskController extends Controller
             'priority' => $task->priority->value,
             'priority_label' => $task->priority->label(),
             'project_id' => $task->project_id,
+            'goal_id' => $task->goal_id,
             'project' => $task->project ? [
                 'id' => $task->project->id,
                 'name' => $task->project->name,

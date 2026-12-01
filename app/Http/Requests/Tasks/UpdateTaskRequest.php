@@ -26,6 +26,7 @@ class UpdateTaskRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:10000'],
             'note' => ['nullable', 'string', 'max:10000'],
             'project_id' => ['nullable', 'integer'],
+            'goal_id' => ['nullable', 'integer'],
             'parent_id' => ['nullable', 'integer'],
             'status' => ['sometimes', Rule::in(TaskStatus::values())],
             'priority' => ['sometimes', Rule::in(TaskPriority::values())],

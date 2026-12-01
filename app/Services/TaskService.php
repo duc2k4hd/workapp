@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Exceptions\TaskConflictException;
+use App\Models\Goal;
 use App\Models\Project;
 use App\Models\Tag;
 use App\Models\Task;
@@ -31,6 +32,7 @@ class TaskService
             $setting = $user->getOrCreateSetting();
 
             $projectId = $this->resolveOwnedProjectId($user, $data['project_id'] ?? null);
+            $goalId = $this->resolveOwnedGoalId($user, $data['goal_id'] ?? null);
             $parentId = $this->resolveOwnedParentId($user, $data['parent_id'] ?? null);
             $scheduledDate = $data['scheduled_date'] ?? null;
 
@@ -40,6 +42,7 @@ class TaskService
             $task = Task::query()->create([
                 'user_id' => $user->id,
                 'project_id' => $projectId,
+                'goal_id' => $goalId,
                 'parent_id' => $parentId,
                 'title' => trim((string) $data['title']),
                 'description' => $data['description'] ?? null,
@@ -126,6 +129,10 @@ class TaskService
 
             if (array_key_exists('project_id', $data)) {
                 $updates['project_id'] = $this->resolveOwnedProjectId($user, $data['project_id']);
+            }
+
+            if (array_key_exists('goal_id', $data)) {
+                $updates['goal_id'] = $this->resolveOwnedGoalId($user, $data['goal_id']);
             }
 
             if (array_key_exists('parent_id', $data)) {
@@ -406,6 +413,26 @@ class TaskService
         return $project->id;
     }
 
+    private function resolveOwnedGoalId(User $user, mixed $goalId): ?int
+    {
+        if ($goalId === null || $goalId === '') {
+            return null;
+        }
+
+        $goal = Goal::query()
+            ->where('user_id', $user->id)
+            ->whereKey((int) $goalId)
+            ->first();
+
+        if ($goal === null) {
+            throw ValidationException::withMessages([
+                'goal_id' => 'Mục tiêu được chọn không hợp lệ.',
+            ]);
+        }
+
+        return $goal->id;
+    }
+
     private function resolveOwnedParentId(User $user, mixed $parentId): ?int
     {
         if ($parentId === null || $parentId === '') {
@@ -460,6 +487,7 @@ class TaskService
             'status' => $task->status->value,
             'priority' => $task->priority->value,
             'project_id' => $task->project_id,
+            'goal_id' => $task->goal_id,
             'parent_id' => $task->parent_id,
             'scheduled_date' => $task->scheduled_date?->toDateString(),
             'deadline' => $task->deadline?->toIso8601String(),
